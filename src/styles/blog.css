@@ -1,14 +1,13 @@
 .blog-content {
     line-height: 1.6;
-    font-family: var(--font-jost);
+    font-family: var(--font-sans);
 }
 
 .blog-content h1, 
 .blog-content h2, 
 .blog-content h3, 
 .blog-content h4 {
-    font-family: var(--font-pulp);
-    text-shadow: var(--shadow-text-fancy);
+    font-family: var(--font-serif);
     font-weight: 700;
     margin-top: 2rem;
     margin-bottom: 1rem;

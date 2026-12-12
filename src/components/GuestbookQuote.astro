@@ -1,0 +1,50 @@
+---
+import { env } from 'cloudflare:workers';
+
+type GuestbookEntry = {
+    name: string;
+    message: string;
+};
+
+let entry: GuestbookEntry | null = null;
+
+try {
+    entry = await env.DB
+        .prepare('SELECT name, message FROM Guestbook ORDER BY RANDOM() LIMIT 1')
+        .first<GuestbookEntry>();
+} catch (error) {
+    console.error('Failed to load a random guestbook entry:', error);
+}
+---
+
+{entry && (
+    <div class="guestbook__widget flex flex-row gap-4">
+        <div class="guestbook__quote flex flex-row gap-2">
+            <span class="guestbook__quote-text self-center">{entry.message}</span>
+        </div>
+        <div class="guestbook__author self-end flex flex-row gap-1">
+            <span class="opacity-50" aria-hidden="true">-</span>
+            <span class="guestbook__author-text">{entry.name}</span>
+        </div>
+    </div>
+)}
+
+<style>
+    .guestbook__widget {
+        font-family: var(--font-serif);
+        font-style: italic;
+    }
+    .guestbook__quote {
+        font-size: larger;
+    }
+    .guestbook__quote::before {
+        content: "“";
+        font-size: 2rem;
+        opacity: 0.5;
+    }
+    .guestbook__quote::after {
+        content: "”";
+        font-size: 2rem;
+        opacity: 0.5;
+    }
+</style>

@@ -1,0 +1,118 @@
+---
+// indicator and status text in one line
+---
+
+
+<div class="minimal-lanyard" data-minimal-lanyard>
+    <svg class="minimal-lanyard__svg-definitions" aria-hidden="true">
+        <defs>
+            <mask id="minimal-lanyard-status-online" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
+                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
+            </mask>
+            <mask id="minimal-lanyard-status-idle" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
+                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
+                <circle fill="black" cx="0.25" cy="0.25" r="0.375"></circle>
+            </mask>
+            <mask id="minimal-lanyard-status-dnd" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
+                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
+                <rect fill="black" x="0.125" y="0.375" width="0.75" height="0.25" rx="0.125" ry="0.125"></rect>
+            </mask>
+            <mask id="minimal-lanyard-status-offline" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
+                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
+                <circle fill="black" cx="0.5" cy="0.5" r="0.25"></circle>
+            </mask>
+            <mask id="minimal-lanyard-status-streaming" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
+                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
+                <polygon fill="black" points="0.35,0.25 0.78,0.5 0.35,0.75"></polygon>
+            </mask>
+        </defs>
+    </svg>
+
+    <span class="minimal-lanyard__status">
+        <svg class="minimal-lanyard__icon" viewBox="0 0 24 24" role="img" aria-label="Discord status">
+            <rect
+                data-status-icon
+                data-status="offline"
+                x="2"
+                y="2"
+                width="20"
+                height="20"
+                mask="url(#minimal-lanyard-status-offline)"
+            ></rect>
+        </svg>
+        <span data-status-text>Fetching status...</span>
+    </span>
+</div>
+
+<script>
+    import { fetchLanyardData, formatDiscordStatus } from '../lib/lanyard';
+
+    async function updateMinimalLanyardWidgets() {
+        const widgets = document.querySelectorAll<HTMLElement>('[data-minimal-lanyard]');
+
+        for (const widget of widgets) {
+            const statusIcon = widget.querySelector<SVGRectElement>('[data-status-icon]');
+        const statusText = widget.querySelector<HTMLElement>('[data-status-text]');
+
+            try {
+                const lanyard = await fetchLanyardData();
+                if (!lanyard) return;
+
+                if (statusIcon && statusText) {
+                const status = lanyard.discord_status;
+                statusIcon.dataset.status = status;
+                statusIcon.setAttribute('mask', `url(#minimal-lanyard-status-${status})`);
+                statusText.textContent = formatDiscordStatus(status, 'minimal');
+                }
+            } catch (error) {
+                console.error('Failed to fetch Lanyard data:', error);
+            }
+        }
+    }
+
+    updateMinimalLanyardWidgets();
+    document.addEventListener('astro:page-load', updateMinimalLanyardWidgets);
+</script>
+
+<style>
+    .minimal-lanyard {
+        --status-size: 12px;
+        --status-online: #23a55a;
+        --status-idle: #f0b232;
+        --status-dnd: #f23f43;
+        --status-offline: #80848e;
+        --status-streaming: #593695;
+    }
+
+    .minimal-lanyard__svg-definitions {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        pointer-events: none;
+        overflow: hidden;
+    }
+
+    .minimal-lanyard__status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: smaller;
+        font-weight: 500;
+        opacity: 0.75;
+        white-space: nowrap;
+    }
+
+    .minimal-lanyard__icon {
+        width: var(--status-size);
+        height: var(--status-size);
+        flex-shrink: 0;
+        overflow: visible;
+    }
+
+    [data-status-icon] { fill: var(--status-offline); }
+    [data-status-icon][data-status="online"] { fill: var(--status-online); }
+    [data-status-icon][data-status="idle"] { fill: var(--status-idle); }
+    [data-status-icon][data-status="dnd"] { fill: var(--status-dnd); }
+    [data-status-icon][data-status="offline"] { fill: var(--status-offline); }
+    [data-status-icon][data-status="streaming"] { fill: var(--status-streaming); }
+</style>

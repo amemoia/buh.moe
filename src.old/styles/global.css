@@ -1,0 +1,219 @@
+@import url('https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&display=swap');
+@import "tailwindcss";
+
+@font-face {
+	font-family: 'Valve Oracle';
+	src: url('/fonts/valveoracle-thin.ttf') format('truetype');
+	font-weight: 100;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Valve Oracle';
+	src: url('/fonts/valveoracle-thinitalic.ttf') format('truetype');
+	font-weight: 100;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Valve Oracle';
+	src: url('/fonts/valveoracle-medium.ttf') format('truetype');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Valve Oracle';
+	src: url('/fonts/valveoracle-mediumitalic.ttf') format('truetype');
+	font-weight: 500;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Valve Oracle';
+	src: url('/fonts/valveoracle-semibold.ttf') format('truetype');
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Valve Oracle';
+	src: url('/fonts/valveoracle-semibolditalic.ttf') format('truetype');
+	font-weight: 600;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Valve Pulp';
+	src: url('/fonts/VALVEPulp-Bold.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+* {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+}
+*::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+}
+:root {
+	--font-oracle: 'Valve Oracle', sans-serif;
+	--font-pulp: 'Valve Pulp', sans-serif;
+	--font-jost: 'Jost', sans-serif;
+	--color-bg: #BE193130;
+	--color-bg-alt: #00000060;
+	--color-surface-alt: #BE1931;
+	--color-border: #BE1931;
+	--color-accent-red: #e94f66;
+	--color-accent-green: #6ae79a;
+	--color-accent-purple: #ee51ff;
+	--color-accent-blue: #3fdcff;
+	--color-accent-yellow: #ffb649;
+	--shadow-text-fancy: -2px -2px 0 #00000040,
+					 2px -2px 0 #00000040,
+					 -2px 2px 0 #00000040,
+					 2px 2px 0 #00000040,
+					 -2px 0 0 #00000040,
+					 2px 0 0 #00000040,
+					 0 -2px 0 #00000040,
+					 0 2px 0 #00000040,
+					 2px 0 8px #000;
+	--radius-default: 8px;
+	--radius-input: 6px;
+	--space-page-x: 0.5rem;
+	--space-page-y: 2rem;
+}
+html {
+	overflow-x: hidden;
+}
+body {
+    font-family: var(--font-oracle);
+    background-color: #000000;
+    margin: 0;
+	color: #ffffff;
+	overflow-x: hidden;
+}
+.accent {
+	color: var(--color-accent-red);
+    font-weight: 500;
+}
+.accent-green {
+	color: var(--color-accent-green);
+    font-weight: 500;
+}
+.accent-purple {
+	color: var(--color-accent-purple);
+	font-weight: 500;
+}
+.accent-blue {
+	color: var(--color-accent-blue);
+	font-weight: 500;
+}
+.accent-yellow {
+	color: var(--color-accent-yellow);
+	font-weight: 500;
+}
+.jost-300 {
+  font-family: "Jost", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 300;
+  font-style: normal;
+}
+.pulp {
+	font-family: var(--font-pulp);
+	font-weight: 700;
+}
+.bg-texture {
+	background-image: url('/resources/bg_texture.jpg');
+	background-size: cover;
+}
+.bg-texture-dark {
+	background-image: url('/resources/bg_texture_dark.jpg');
+	background-size: cover;
+}
+.bg-texture-darkest {
+	background-image: url('/resources/bg_texture_darkest.jpg');
+	background-size: cover;
+}
+
+.block {
+	margin: 0.5rem;
+	border-radius: 8px;
+	border: 2px solid var(--color-border);
+	background-color: var(--color-bg);
+	padding: 2rem;
+	display: flex;
+	flex-direction: column;
+}
+.block > p {
+	font-family: var(--font-jost);
+	font-size: 22px;
+}
+.noborder {
+	border-color: transparent;
+	background-color: transparent;
+}
+.scratch-mask-bottom {
+	background-image: url('/resources/scratch_mask_bottom.png');
+	background-position: center bottom;
+	height: 50px;
+	width: 100%;
+	z-index: 10;
+    position: relative;
+    background-size: auto 100%;
+}
+.scratch-mask-top {
+	background-image: url('/resources/scratch_mask_top.png');
+	background-position: center top;
+	height: 50px;
+	width: 100%;
+	z-index: 10;
+    position: relative;
+    background-size: auto 100%;
+}
+
+.scratch-mask-top-dark {
+	background-image: url('/resources/scratch_mask_top_dark.png');
+	background-position: center top;
+	height: 50px;
+	width: 100%;
+	z-index: 10;
+    position: relative;
+    background-size: auto 100%;
+}
+
+.text-fancy {
+	text-shadow: var(--shadow-text-fancy);
+}
+
+.emoji {
+	width: 1em;
+	height: 1em;
+	position: relative;
+	bottom: 2px;
+	display: inline-block;
+}
+
+p > a {
+	text-decoration: underline;
+	text-decoration-style: solid;
+	text-underline-offset: 2px;
+}
+form textarea, form input {
+	background-color: var(--color-bg-alt);
+	padding: 0.5rem;
+	border-radius: var(--radius-input);
+}
+
+input:focus-visible, textarea:focus-visible {
+	outline: none;
+	outline: var(--color-border) 2px solid;
+}

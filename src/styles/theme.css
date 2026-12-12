@@ -1,0 +1,118 @@
+@font-face {
+	font-family: "SF Pro";
+	src: url("/fonts/SF-Pro.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "SF Compact";
+	src: url("/fonts/SF-Compact.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "New York";
+	src: url("/fonts/NewYork.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Valve Oracle";
+	src: url("/fonts/valveoracle-semibold.ttf") format("ttf");
+}
+
+/* Theme variables */
+:root {
+	--font-sans: "SF Pro", sans-serif;
+	--font-compact: "SF Compact", sans-serif;
+	--font-serif: "New York", serif;
+	--font-oracle: "Valve Oracle", sans-serif;
+	--color-border: #BE1931;
+	--color-accent-red: #e94f66;
+	--color-accent-green: #6ae79a;
+	--color-accent-purple: #ee51ff;
+	--color-accent-blue: #3fdcff;
+	--color-accent-yellow: #ffb649;
+	--page-max-width: 48rem;
+}
+
+.bg-gradient {
+	background: radial-gradient(ellipse 60% 50% at top, #BE193140, transparent)
+}
+@media (max-width: 768px) {
+	.bg-gradient {
+		background: radial-gradient(ellipse 80% 50% at top, #BE193140, transparent)
+	}
+}
+
+.accent {
+	color: var(--color-accent-red);
+    font-weight: 500;
+}
+.accent-green {
+	color: var(--color-accent-green);
+    font-weight: 500;
+}
+.accent-purple {
+	color: var(--color-accent-purple);
+	font-weight: 500;
+}
+.accent-blue {
+	color: var(--color-accent-blue);
+	font-weight: 500;
+}
+.accent-yellow {
+	color: var(--color-accent-yellow);
+	font-weight: 500;
+}
+
+/* Twemoji fix */
+.emoji {
+	width: 1em;
+	height: 1em;
+	position: relative;
+	bottom: 2px;
+	display: inline-block;
+}
+
+/* Font classes */
+
+.font-sf {
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    font-style: normal;
+}
+
+.font-compact {
+    font-family: var(--font-compact);
+    font-optical-sizing: auto;
+    font-style: normal;
+}
+
+.font-ny {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-style: normal;
+}
+
+.font-oracle {
+	font-family: var(--font-oracle);
+	font-optical-sizing: auto;
+	font-style: normal;
+}
+
+
+/* Hide scrollbars */
+* {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+}
+*::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+}

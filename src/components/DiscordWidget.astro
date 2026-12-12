@@ -1,0 +1,233 @@
+---
+// full discord status widget
+// could not include pronouns because discord bots do not have access to those, so lanyard cant access them either
+
+import avatarPlaceholder from '../assets/avatar.png';
+---
+
+<div class="lanyard" data-lanyard>
+    <svg class="lanyard__svg-definitions" aria-hidden="true">
+        <defs>
+            <mask id="lanyard-avatar-status-mask" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
+                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
+                <circle fill="black" cx="0.84375" cy="0.84375" r="0.2"></circle>
+            </mask>
+            <mask id="lanyard-status-online" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
+                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
+            </mask>
+            <mask id="lanyard-status-idle" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
+                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
+                <circle fill="black" cx="0.25" cy="0.25" r="0.375"></circle>
+            </mask>
+            <mask id="lanyard-status-dnd" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
+                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
+                <rect fill="black" x="0.125" y="0.375" width="0.75" height="0.25" rx="0.125" ry="0.125"></rect>
+            </mask>
+            <mask id="lanyard-status-offline" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
+                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
+                <circle fill="black" cx="0.5" cy="0.5" r="0.25"></circle>
+            </mask>
+            <mask id="lanyard-status-streaming" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
+                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
+                <polygon fill="black" points="0.35,0.25 0.78,0.5 0.35,0.75"></polygon>
+            </mask>
+        </defs>
+    </svg>
+
+    <div class="lanyard__avatar-frame">
+        <svg class="lanyard__avatar-svg" viewBox="0 0 96 96" role="img" aria-label="Discord avatar">
+            <foreignObject class="lanyard__avatar-object" x="8" y="8" width="80" height="80" mask="url(#lanyard-avatar-status-mask)">
+                <img
+                    class="lanyard__avatar lanyard__avatar--placeholder"
+                    data-avatar
+                    data-placeholder-src={avatarPlaceholder.src}
+                    src={avatarPlaceholder.src}
+                />
+            </foreignObject>
+            <rect class="lanyard__avatar-status" data-avatar-status data-status="offline" x="66" y="66" width="19.2" height="19.2" mask="url(#lanyard-status-offline)"></rect>
+        </svg>
+        <img class="lanyard__avatar-decoration" data-avatar-decoration alt="" hidden />
+    </div>
+
+    <div class="lanyard__profile">
+        <div class="lanyard__identity">
+            <span class="lanyard__name" data-name>amemoia</span>
+            <div class="lanyard__details">
+                <span class="lanyard__username" data-username>buh.moe</span>
+                <span class="lanyard__separator" aria-hidden="true">•</span>
+                <span class="lanyard__pronouns">she/her</span>
+            </div>
+            <div class="lanyard__status">
+                <span data-status-text>Fetching...</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    import { fetchLanyardData, formatDiscordStatus } from '../lib/lanyard';
+
+    async function updateLanyardWidgets() {
+        const widgets = document.querySelectorAll<HTMLElement>('[data-lanyard]');
+
+        for (const widget of widgets) {
+            const avatar = widget.querySelector<HTMLImageElement>('[data-avatar]');
+        const avatarDecoration = widget.querySelector<HTMLImageElement>('[data-avatar-decoration]');
+        const name = widget.querySelector<HTMLElement>('[data-name]');
+        const username = widget.querySelector<HTMLElement>('[data-username]');
+        const avatarStatus = widget.querySelector<SVGRectElement>('[data-avatar-status]');
+        const statusText = widget.querySelector<HTMLElement>('[data-status-text]');
+
+            try {
+                const lanyard = await fetchLanyardData();
+                if (!lanyard) return;
+
+                const discordUser = lanyard.discord_user;
+
+            if (avatar) {
+                avatar.onload = () => avatar.classList.remove('lanyard__avatar--placeholder');
+                avatar.onerror = () => {
+                    avatar.src = avatar.dataset.placeholderSrc || '';
+                    avatar.classList.add('lanyard__avatar--placeholder');
+                };
+
+                if (discordUser.avatar) {
+                    avatar.src = `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.png?size=256`;
+                } else {
+                    const defaultAvatarIndex = Number(discordUser.id) % 5;
+                    avatar.src = `https://cdn.discordapp.com/embed/avatars/${defaultAvatarIndex}.png`;
+                }
+            }
+
+            if (avatarDecoration) {
+                const decorationUrl = discordUser.avatar_decoration_data
+                    ? `https://cdn.discordapp.com/avatar-decoration-presets/${discordUser.avatar_decoration_data.asset}.png?size=256&passthrough=false`
+                    : null;
+
+                if (decorationUrl) {
+                    avatarDecoration.src = decorationUrl;
+                    avatarDecoration.hidden = false;
+                } else {
+                    avatarDecoration.removeAttribute('src');
+                    avatarDecoration.hidden = true;
+                }
+            }
+
+            if (name) name.textContent = discordUser.global_name || discordUser.username;
+            if (username) username.textContent = discordUser.username;
+
+            if (avatarStatus && statusText) {
+                const status = lanyard.discord_status;
+                avatarStatus.dataset.status = status;
+                avatarStatus.setAttribute('mask', `url(#lanyard-status-${status})`);
+                statusText.textContent = formatDiscordStatus(status, 'full');
+            }
+            } catch (error) {
+                console.error('Failed to fetch Lanyard data:', error);
+            }
+        }
+    }
+
+    updateLanyardWidgets();
+    document.addEventListener('astro:page-load', updateLanyardWidgets);
+</script>
+
+<style>
+    .lanyard {
+        --avatar-size: 80px;
+        --status-online: #23a55a;
+        --status-idle: #f0b232;
+        --status-dnd: #f23f43;
+        --status-offline: #80848e;
+        --status-streaming: #593695;
+
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .lanyard__svg-definitions {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        pointer-events: none;
+        overflow: hidden;
+    }
+
+    .lanyard__avatar-frame {
+        position: relative;
+        width: calc(var(--avatar-size) * 1.2);
+        height: calc(var(--avatar-size) * 1.2);
+        flex-shrink: 0;
+    }
+
+    .lanyard__avatar {
+        width: var(--avatar-size);
+        height: var(--avatar-size);
+        object-fit: cover;
+        border-radius: 50%;
+        display: block;
+    }
+
+    .lanyard__avatar-svg {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+    }
+
+    .lanyard__avatar-object {
+        overflow: visible;
+    }
+
+    .lanyard__avatar-decoration {
+        position: absolute;
+        z-index: 2;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        aspect-ratio: 1;
+        pointer-events: none;
+    }
+
+    .lanyard__profile {
+        display: flex;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .lanyard__identity {
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        font-weight: 500;
+        gap: 0.2rem;
+    }
+
+    .lanyard__details {
+        display: flex;
+        align-items: center;
+        gap: 0.2rem;
+        min-width: 0;
+    }
+
+    .lanyard__name {
+        color: var(--color-accent-red);
+    }
+
+    .lanyard__username, .lanyard__pronouns, .lanyard__separator, .lanyard__status {
+        opacity: 0.75;
+        font-size: smaller;
+        font-weight: 500;
+    }
+
+    .lanyard__avatar-status { fill: var(--status-offline); }
+    .lanyard__avatar-status[data-status="online"] { fill: var(--status-online); }
+    .lanyard__avatar-status[data-status="idle"] { fill: var(--status-idle); }
+    .lanyard__avatar-status[data-status="dnd"] { fill: var(--status-dnd); }
+    .lanyard__avatar-status[data-status="offline"] { fill: var(--status-offline); }
+    .lanyard__avatar-status[data-status="streaming"] { fill: var(--status-streaming); }
+
+</style>

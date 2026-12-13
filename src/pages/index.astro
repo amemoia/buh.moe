@@ -25,14 +25,31 @@ const github = "https://github.com/amemoia"
 import GithubIcon from "~icons/simple-icons/github";
 
 // 88x31
-import b_nta from '../assets/88x31/nta.png'
-import b_ada from '../assets/88x31/ada.gif'
-import b_notnite from '../assets/88x31/notnite.png'
 import b_sapphic from '../assets/88x31/sapphic.png'
+import b_ada from '../assets/88x31/ada.gif'
+import b_nta from '../assets/88x31/nta.png'
+import b_notnite from '../assets/88x31/notnite.png'
 import b_nano from '../assets/88x31/nano.gif'
 import b_prefetcher from '../assets/88x31/prefetcher.png'
 import b_ata from '../assets/88x31/ata.png'
 import b_alyxia from '../assets/88x31/alyxia.png'
+
+const buttons = {
+    sapphic: { img: b_sapphic.src, alt: "sapphic.moe", url: "https://sapphic.moe" },
+    ada: { img: b_ada.src, alt: "ada.cat", url: "https://ada.cat" },
+    jumpyuvu: { img: "https://hoshimiuwu.github.io/HideawayHotlink.gif", alt: "jumpyuvu", url: "https://hoshimiuwu.github.io" },
+    k0vac: { img: "https://k0vac.sh/badges/k0vac.gif", alt: "k0vac", url: "https://k0vac.sh" },
+    themooskyfish: { img: "https://themooskyfish.nekoweb.org/res/moosky.gif", alt: "TheMooskyFish", url: "https://themooskyfish.nekoweb.org" },
+    remblanc: { img: "https://remblanc.nekoweb.org/images/button.png", alt: "remblanc", url: "https://remblanc.nekoweb.org" },
+    alyxia: { img: b_alyxia.src, alt: "alyxia", url: "https://alyxia.dev/" },
+    notnite: { img: b_notnite.src, alt: "notnite", url: "https://notnite.com/" },
+    babi: { img: "https://babybreaths.nekoweb.org/images/babibutton.png", alt: "babi", url: "https://babybreaths.nekoweb.org" },
+    nta: { img: b_nta.src, alt: "nta", url: "https://ntauthority.me/" },
+    eris: { img: "https://erisdump.neocities.org/buttons/88x31.gif", alt: "eris", url: "https://erisdump.neocities.org/" },
+    prefetcher: { img: b_prefetcher.src, alt: "prefetcher", url: "https://prefetcher.net/" },
+    nano: { img: b_nano.src, alt: "nano", url: "https://nanoshinono.me/" },
+    ata: { img: b_ata.src, alt: "ata.moe", url: "https://ata.moe/" }
+}
 ---
 
 <Base title="TESTING amemoia">
@@ -98,20 +115,9 @@ import b_alyxia from '../assets/88x31/alyxia.png'
             <img src={d_heart.src} class="inline relative -top-1 -right-1" aria-hidden="true" width={32} height={32}/>
         </h2>
         <div class="flex flex-row flex-wrap gap-0">
-            <FriendButton src={b_sapphic.src} alt="sapphic.moe" url="https://sapphic.moe" />
-            <FriendButton src={b_ada.src} alt="ada.cat" url="https://ada.cat" />
-            <FriendButton src="https://hoshimiuwu.github.io/HideawayHotlink.gif" alt="jumpyuvu" url="https://hoshimiuwu.github.io" />
-            <FriendButton src="https://k0vac.sh/badges/k0vac.gif" alt="k0vac" url="https://k0vac.sh" />
-            <FriendButton src="https://themooskyfish.nekoweb.org/res/moosky.gif" alt="TheMooskyFish" url="https://themooskyfish.nekoweb.org" />
-            <FriendButton src="https://remblanc.nekoweb.org/images/button.png" alt="remblanc" url="https://remblanc.nekoweb.org" />
-            <FriendButton src={b_alyxia.src} alt="alyxia" url="https://alyxia.dev/" />
-            <FriendButton src={b_notnite.src} alt="notnite" url="https://notnite.com/" />
-            <FriendButton src="https://babybreaths.nekoweb.org/images/babibutton.png" alt="babi" url="https://babybreaths.nekoweb.org" />
-            <FriendButton src={b_nta.src} alt="nta" url="https://ntauthority.me/" />
-            <FriendButton src="https://erisdump.neocities.org/buttons/88x31.gif" alt="eris" url="https://erisdump.neocities.org/" />
-            <FriendButton src={b_prefetcher.src} alt="prefetcher" url="https://prefetcher.net/" />
-            <FriendButton src={b_nano.src} alt="nano" url="https://nanoshinono.me/" />
-            <FriendButton src={b_ata.src} alt="ata.moe" url="https://ata.moe/" />
+            {Object.values(buttons).map((button) => (
+                <FriendButton src={button.img} alt={button.alt} url={button.url} />
+            ))}
         </div>
         <div class="flex flex-col mt-2">
             <div class="flex flex-row gap-2"><h4 class="accent">my button</h4> <span class="text-white copy-hint opacity-50 self-center" id="copy-hint" hidden>(click to copy code)</span></div>

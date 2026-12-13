@@ -1,0 +1,233 @@
+---
+export const prerender = false;
+
+import { env } from 'cloudflare:workers';
+import Base from '../../layouts/Base.astro';
+import { isAdminSessionValid } from '../../lib/admin-session';
+import { countryFlag, getIpBlockSecret, renderUbb } from '../../lib/inbox-utils';
+import UBBToolbar from '../../components/UBBToolbar.astro';
+import CalendarDays from '~icons/lucide/calendar-days';
+
+type InboxEntry = {
+    id: number;
+    name: string;
+    message: string;
+    created_at: number;
+    status: 'pending' | 'published' | 'hidden';
+    reply: string | null;
+    country_code: string | null;
+    has_ip_hash: boolean | number;
+    filtered: boolean | number;
+};
+
+const configured = Boolean(env.ADMIN_PASS);
+const authenticated = configured && await isAdminSessionValid(Astro.request, env.ADMIN_PASS);
+const ipBlockingAvailable = Boolean(getIpBlockSecret(env.IP_BLOCK_SECRET, import.meta.env.DEV));
+const params = new URL(Astro.request.url).searchParams;
+const status = params.get('status') ?? '';
+const savedEntryId = params.get('saved') ?? '';
+const requestedFilter = params.get('filter') ?? 'pending';
+const filter = ['all', 'pending', 'published', 'hidden'].includes(requestedFilter)
+    ? requestedFilter
+    : 'pending';
+const search = (params.get('q') ?? '').trim().slice(0, 100);
+let entries: InboxEntry[] = [];
+
+if (authenticated) {
+    const conditions = ["Inbox.status != 'deleted'"];
+    const bindings: string[] = [];
+    if (filter !== 'all') {
+        conditions.push('Inbox.status = ?');
+        bindings.push(filter);
+    }
+    if (search) {
+        conditions.push("(Inbox.name LIKE ? COLLATE NOCASE OR Inbox.message LIKE ? COLLATE NOCASE OR Inbox.reply LIKE ? COLLATE NOCASE)");
+        bindings.push(`%${search}%`, `%${search}%`, `%${search}%`);
+    }
+
+    const query = env.DB.prepare(`
+        SELECT Inbox.id, Inbox.name, Inbox.message, Inbox.created_at, Inbox.status, Inbox.reply,
+            Inbox.country_code, Inbox.filtered, Inbox.ip_hash IS NOT NULL AS has_ip_hash
+        FROM Inbox
+        WHERE ${conditions.join(' AND ')}
+        ORDER BY CASE WHEN status = 'pending' THEN 0 ELSE 1 END, created_at DESC, id DESC
+        LIMIT 300
+    `);
+    const result = bindings.length
+        ? await query.bind(...bindings).all<InboxEntry>()
+        : await query.all<InboxEntry>();
+    entries = result.results;
+}
+
+const statusMessages: Record<string, string> = {
+    welcome: 'Signed in.',
+    invalid: 'That password did not match.',
+    locked: 'Too many failed attempts. Try again after the hour changes.',
+    unconfigured: 'Set the ADMIN_PASS Worker secret before using the admin panel.',
+    published: 'Message published.',
+    hidden: 'Message hidden.',
+    deleted: 'Message deleted.',
+    'ip-blocked': 'Sender IP blocked.',
+};
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
+<Base title="buh / inbox" description="ermmm">
+    <div class="flex flex-col gap-2">
+        <div class="flex flex-row flex-wrap gap-2 items-center justify-between">
+            <h1 class="accent">Inbox</h1>
+            {authenticated && (
+                <div class="flex flex-row items-center gap-4">
+                    <a href="/ask/admin/settings" class="accent-button accent-underline accent-underline-interactive">Settings</a>
+                    <form action="/api/admin/logout" method="post">
+                        <button type="submit" class="accent-button accent-underline accent-underline-interactive">Log out</button>
+                    </form>
+                </div>
+            )}
+        </div>
+
+        {statusMessages[status] && <p class="accent" role="status">{statusMessages[status]}</p>}
+
+        {!configured && <p class="accent">Set the ADMIN_PASS Worker secret before using the admin panel.</p>}
+
+        {configured && !authenticated && (
+            <form action="/api/admin/login" method="post" class="flex flex-col gap-2">
+                <label for="password">Admin password</label>
+                <div class="accent-underline">
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        required
+                        autocomplete="current-password"
+                        maxlength="1024"
+                        class="w-full border-0 bg-transparent px-0 py-2 text-white focus-visible:outline-none"
+                    />
+                </div>
+                <button type="submit" class="accent-button accent-underline accent-underline-interactive w-fit">Log in</button>
+            </form>
+        )}
+
+        {authenticated && (
+            <>
+                <form action="/ask/admin" method="get" class="flex flex-row flex-wrap gap-2 items-end">
+                    <div class="accent-underline">
+                        <select
+                            id="filter"
+                            name="filter"
+                            aria-label="Show"
+                            class="w-fit border-0 bg-transparent px-0 py-2 text-white focus-visible:outline-none"
+                        >
+                            <option value="all" selected={filter === 'all'}>All</option>
+                            <option value="pending" selected={filter === 'pending'}>Needs review</option>
+                            <option value="published" selected={filter === 'published'}>Published</option>
+                            <option value="hidden" selected={filter === 'hidden'}>Hidden</option>
+                        </select>
+                    </div>
+                    <div class="accent-underline">
+                        <input
+                            id="search"
+                            name="q"
+                            type="search"
+                            aria-label="Search messages"
+                            placeholder="Search messages"
+                            value={search}
+                            maxlength="100"
+                            class="w-full border-0 bg-transparent px-0 py-2 text-white placeholder:opacity-60 focus-visible:outline-none"
+                        />
+                    </div>
+                    <button type="submit" class="accent-button accent-underline accent-underline-interactive w-fit">Search</button>
+                </form>
+
+                <p class="text-[14px] opacity-75 font-medium">Showing {entries.length} message{entries.length === 1 ? '' : 's'} (up to 300).</p>
+                {entries.length === 0 && <p class="text-[14px] opacity-75 font-medium">The inbox is empty.</p>}
+                <div class="flex flex-col gap-6">
+                    {entries.map((entry) => (
+                        <div data-entry data-status={entry.status} class="flex flex-col gap-4">
+                            <div class="flex flex-row flex-wrap gap-2 items-center">
+                                <strong data-entry-name class="accent font-ny">{entry.name || 'Anonymous'}</strong>
+                                {countryFlag(entry.country_code) && (
+                                    <span role="img" aria-label={`Country ${entry.country_code}`}>{countryFlag(entry.country_code)}</span>
+                                )}
+                                <span class="accent">{entry.status}</span>
+                                {Boolean(entry.filtered) && <span>‼️ includes filtered terms ‼️</span>}
+                                <time class="flex flex-row items-center gap-1 text-[14px] opacity-75 font-medium" datetime={new Date(entry.created_at * 1000).toISOString()}>
+                                    <CalendarDays aria-hidden="true" class="size-4" />
+                                    {new Date(entry.created_at * 1000).toLocaleString('en-GB')}
+                                </time>
+                            </div>
+                            <p
+                                class="whitespace-pre-wrap break-words"
+                                set:html={renderUbb(entry.message)}
+                            ></p>
+                            <form action="/api/admin/manage" method="post" class="flex flex-col gap-2" data-manage-form>
+                                <input type="hidden" name="id" value={entry.id} />
+                                <input type="hidden" name="filter" value={filter} />
+                                <input type="hidden" name="q" value={search} />
+                                <input type="hidden" name="return" value="inbox" />
+                                <div class="accent-underline">
+                                    <textarea
+                                        id={`reply-${entry.id}`}
+                                        name="reply"
+                                        rows="1"
+                                        maxlength="2000"
+                                        placeholder="Reply"
+                                        aria-label="Reply"
+                                        data-entry-reply
+                                        data-formatting-field
+                                        class="field-sizing-content min-h-16 w-full resize-none overflow-hidden border-0 bg-transparent px-0 py-2 text-white placeholder:opacity-60 focus-visible:outline-none"
+                                    >{entry.reply ?? ''}</textarea>
+                                </div>
+                                <UBBToolbar label="Reply formatting" />
+                                <p data-formatting-status class="text-[14px] opacity-75 font-medium" role="status" hidden></p>
+                                <div class="mt-2 flex flex-row flex-wrap gap-2">
+                                    <button
+                                        name="action"
+                                        value="save"
+                                        data-save-complete={savedEntryId === String(entry.id) ? 'true' : undefined}
+                                        class="accent-button accent-underline accent-underline-interactive w-fit"
+                                    >
+                                        {savedEntryId === String(entry.id) ? 'Saved!' : 'Save reply'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        data-tweet-reply
+                                        data-entry-id={entry.id}
+                                        disabled={entry.status !== 'published' || !entry.reply?.trim()}
+                                        class="accent-button accent-underline accent-underline-interactive w-fit"
+                                    >
+                                        Tweet
+                                    </button>
+                                    {entry.status === 'published'
+                                        ? <button name="action" value="hide" class="accent-button accent-underline accent-underline-interactive w-fit">Hide</button>
+                                        : <button name="action" value="publish" class="accent-button accent-underline accent-underline-interactive w-fit">Publish</button>}
+                                    <button name="action" value="delete" class="accent-button accent-underline accent-underline-interactive w-fit">Delete</button>
+                                    <button
+                                        formaction="/api/admin/blocks"
+                                        name="action"
+                                        value="block"
+                                        disabled={!ipBlockingAvailable || !entry.has_ip_hash}
+                                        title={!ipBlockingAvailable
+                                            ? 'IP_BLOCK_SECRET is not configured.'
+                                            : !entry.has_ip_hash
+                                                ? 'IP information is unavailable for this entry.'
+                                                : undefined}
+                                        class="accent-button accent-underline accent-underline-interactive w-fit"
+                                    >
+                                        Block IP
+                                    </button>
+                                </div>
+                                <p data-tweet-status class="text-[14px] opacity-75 font-medium" role="status" hidden></p>
+                            </form>
+                        </div>
+                    ))}
+                </div>
+            </>
+        )}
+    </div>
+</Base>
+
+<script>
+    import '../../scripts/admin-inbox';
+</script>

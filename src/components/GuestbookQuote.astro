@@ -1,5 +1,6 @@
 ---
 import { env } from 'cloudflare:workers';
+import { renderUbb } from '../lib/inbox-utils';
 
 type GuestbookEntry = {
     name: string;
@@ -10,7 +11,7 @@ let entry: GuestbookEntry | null = null;
 
 try {
     entry = await env.DB
-        .prepare('SELECT name, message FROM Guestbook ORDER BY RANDOM() LIMIT 1')
+        .prepare("SELECT COALESCE(NULLIF(name, ''), 'Anonymous') AS name, message FROM Inbox WHERE status = 'published' ORDER BY RANDOM() LIMIT 1")
         .first<GuestbookEntry>();
 } catch (error) {
     console.error('Failed to load a random guestbook entry:', error);
@@ -20,7 +21,7 @@ try {
 {entry && (
     <div class="guestbook__widget flex flex-row gap-4">
         <div class="guestbook__quote flex flex-row gap-2">
-            <span class="guestbook__quote-text self-center">{entry.message}</span>
+            <span class="guestbook__quote-text self-center" set:html={renderUbb(entry.message)}></span>
         </div>
         <div class="guestbook__author self-end flex flex-row gap-1">
             <span class="opacity-50" aria-hidden="true">-</span>

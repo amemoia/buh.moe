@@ -1,0 +1,254 @@
+---
+export const prerender = false;
+
+import { env } from 'cloudflare:workers';
+import Base from '../layouts/Base.astro';
+import { getTurnstileCredentials } from '../lib/api';
+import { countryFlag, renderUbb } from '../lib/inbox-utils';
+import UBBToolbar from '../components/UBBToolbar.astro';
+import d_quill from '../assets/blocks/quill.png';
+import CalendarDays from '~icons/lucide/calendar-days';
+import MailIcon from '~icons/lucide/mail';
+
+type InboxEntry = {
+    id: number;
+    name: string;
+    message: string;
+    created_at: number;
+    reply: string | null;
+    country_code: string | null;
+};
+
+const pageUrl = new URL(Astro.request.url);
+const status = pageUrl.searchParams.get('status') ?? '';
+const turnstile = getTurnstileCredentials(env.PUBLIC_TURNSTILE_SITE_KEY, env.TURNSTILE_SITE_SECRET);
+const { results: entries } = await env.DB.prepare(`
+    SELECT id, name, message, created_at, reply, country_code
+    FROM Inbox
+    WHERE status = 'published'
+    ORDER BY COALESCE(published_at, created_at) DESC, id DESC
+    LIMIT 50
+`).all<InboxEntry>();
+
+const statuses: Record<string, string> = {
+    sent: 'Thanks! Your message is waiting for review.',
+    invalid: 'Some kind of error happened, please check the name and message and try again.',
+    timeout: 'Please wait a minute before sending another message.',
+    verification: 'Cloudflare Turnstile failed or is unavailable. Please try again later.',
+};
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
+<Base title="buh / ask" description="send any questions here, or just leave a note">
+    <div class="flex flex-col gap-2">
+        <h1 class="accent flex flex-row items-center gap-2">
+            Ask
+            <img src={d_quill.src} class="relative -top-1" aria-hidden="true" alt="" width={42} height={42} />
+        </h1>
+        <p>
+            Send any questions here, or just leave a message! Asks will be answered here and on my socials.
+        </p>
+    </div>
+
+    <div class="flex flex-col gap-2">
+        <form action="/api/inbox" method="post" class="flex flex-col gap-2">
+            <div class="accent-underline">
+                <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    placeholder="Name (optional)"
+                    aria-label="Name (optional)"
+                    maxlength="50"
+                    autocomplete="nickname"
+                    class="w-full border-0 bg-transparent px-0 py-2 text-white placeholder:opacity-60 focus-visible:outline-none"
+                />
+            </div>
+
+            <div class="accent-underline">
+                <textarea
+                    id="message"
+                    name="message"
+                    rows="1"
+                    placeholder="Your message"
+                    aria-label="Message"
+                    aria-describedby="message-count message-format-help"
+                    required
+                    maxlength="500"
+                    data-formatting-field
+                    class="field-sizing-content min-h-16 w-full resize-none overflow-hidden border-0 bg-transparent px-0 pt-2 pb-8 text-white placeholder:opacity-60 focus-visible:outline-none"
+                ></textarea>
+                <div class="pointer-events-none absolute bottom-2 right-0 grid size-6 place-items-center" aria-hidden="true">
+                    <svg class="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 36 36">
+                        <circle
+                            cx="18"
+                            cy="18"
+                            r="15"
+                            fill="none"
+                            stroke="var(--color-accent-red)"
+                            stroke-opacity="0.25"
+                            stroke-width="3"
+                            pathLength="100"
+                        />
+                        <circle
+                            data-character-progress
+                            cx="18"
+                            cy="18"
+                            r="15"
+                            fill="none"
+                            stroke="var(--color-accent-red)"
+                            stroke-width="3"
+                            stroke-dasharray="100"
+                            stroke-dashoffset="100"
+                            stroke-linecap="round"
+                            pathLength="100"
+                        />
+                    </svg>
+                    <span data-character-remaining class="accent text-[10px] leading-none" hidden></span>
+                </div>
+                <p id="message-count" class="sr-only">500 characters remaining.</p>
+                <p id="message-format-help" class="sr-only">
+                    Formatting toolbar: bold, italic, underline, strikethrough, quote, code, link, and smileys.
+                </p>
+            </div>
+
+            <div class="sr-only" aria-hidden="true">
+                <label for="website">Leave this field empty</label>
+                <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="mt-2 flex flex-row items-center justify-between gap-2">
+                <UBBToolbar />
+                <button
+                    type="submit"
+                    disabled
+                    data-turnstile-submit
+                    aria-live="polite"
+                    class="accent-button accent-underline accent-underline-interactive w-fit"
+                >
+                    <span data-turnstile-waiting>Waiting for Turnstile...</span>
+                    <span data-turnstile-ready class="inline-flex items-center gap-2" hidden>
+                        Send
+                        <MailIcon aria-hidden="true" />
+                    </span>
+                    <span data-turnstile-underline class="turnstile-button-underline" aria-hidden="true"></span>
+                </button>
+            </div>
+            <div
+                class="cf-turnstile"
+                data-sitekey={turnstile.siteKey}
+                data-appearance="interaction-only"
+                data-callback="turnstileSuccess"
+                data-error-callback="turnstileError"
+                data-expired-callback="turnstileExpired"
+            ></div>
+            <p data-formatting-status class="text-[14px] opacity-75 font-medium" role="status" hidden></p>
+            <p data-turnstile-status class="text-[14px] opacity-75 font-medium" role="status" hidden></p>
+            {statuses[status] && <p class="text-[14px] opacity-75 font-medium" role="status">{statuses[status]}</p>}
+        </form>
+    </div>
+
+    <div class="flex flex-col gap-6">
+        {entries.length === 0 && <p class="text-[14px] opacity-75 font-medium">Nothing here yet. You could be the first!</p>}
+        {entries.map((entry) => (
+            <div class="accent-underline flex flex-col gap-3 pb-2">
+                <div class="flex flex-row flex-wrap gap-2 items-center">
+                    <strong class="accent font-ny">{entry.name || 'Anonymous'}</strong>
+                    {countryFlag(entry.country_code) && (
+                        <span role="img" aria-label={`Country ${entry.country_code}`}>{countryFlag(entry.country_code)}</span>
+                    )}
+                    <time
+                        class="flex flex-row items-center gap-1 text-[14px] opacity-75 font-medium"
+                        datetime={new Date(entry.created_at * 1000).toISOString()}
+                    >
+                        <CalendarDays aria-hidden="true" class="size-4" />
+                        {new Date(entry.created_at * 1000).toLocaleDateString('en-GB', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                        })}
+                    </time>
+                </div>
+                <p class="whitespace-pre-wrap break-words" set:html={renderUbb(entry.message)}></p>
+                {entry.reply && (
+                    <div class="flex flex-col gap-1">
+                        <strong class="opacity-75 font-ny">my reply</strong>
+                        <p class="whitespace-pre-wrap break-words" set:html={renderUbb(entry.reply)}></p>
+                    </div>
+                )}
+            </div>
+        ))}
+    </div>
+</Base>
+
+<script>
+    import '../scripts/ubb-toolbar';
+
+    const messageField = document.querySelector<HTMLTextAreaElement>('#message');
+    const messageCount = document.querySelector<HTMLElement>('#message-count');
+    const characterProgress = document.querySelector<SVGCircleElement>('[data-character-progress]');
+    const characterRemaining = document.querySelector<HTMLElement>('[data-character-remaining]');
+
+    if (messageField && messageCount && characterProgress && characterRemaining) {
+        const updateMessageCount = () => {
+            const remaining = messageField.maxLength - messageField.value.length;
+            const progress = (messageField.value.length / messageField.maxLength) * 100;
+
+            characterProgress.setAttribute('stroke-dashoffset', String(100 - progress));
+            characterRemaining.hidden = remaining > 20;
+            characterRemaining.textContent = String(remaining);
+            messageCount.textContent = `${remaining} character${remaining === 1 ? '' : 's'} remaining.`;
+        };
+
+        messageField.addEventListener('input', updateMessageCount);
+        updateMessageCount();
+    }
+</script>
+
+<script is:inline>
+    const submitButton = document.querySelector('[data-turnstile-submit]');
+    const waitingLabel = submitButton?.querySelector('[data-turnstile-waiting]');
+    const sendLabel = submitButton?.querySelector('[data-turnstile-ready]');
+    const underline = submitButton?.querySelector('[data-turnstile-underline]');
+    const turnstileStatus = document.querySelector('[data-turnstile-status]');
+    let underlineAnimation;
+
+    window.turnstileSuccess = () => {
+        if (!submitButton || !waitingLabel || !sendLabel || !underline || !turnstileStatus) return;
+        const startingWidth = underline.getBoundingClientRect().width;
+        waitingLabel.hidden = true;
+        sendLabel.hidden = false;
+        submitButton.disabled = false;
+        sendLabel.classList.add('turnstile-ready');
+        turnstileStatus.hidden = true;
+        const targetWidth = `${submitButton.getBoundingClientRect().width}px`;
+        underlineAnimation?.cancel();
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            underlineAnimation = underline.animate(
+                [{ width: `${startingWidth}px` }, { width: targetWidth }],
+                { duration: 180, easing: 'ease-out' },
+            );
+        }
+    };
+
+    window.turnstileError = () => {
+        if (!waitingLabel || !turnstileStatus) return;
+        waitingLabel.textContent = 'Turnstile unavailable';
+        turnstileStatus.textContent = 'Cloudflare Turnstile could not be loaded. Refresh the page to try again.';
+        turnstileStatus.hidden = false;
+    };
+
+    window.turnstileExpired = () => {
+        if (!submitButton || !waitingLabel || !sendLabel || !underline || !turnstileStatus) return;
+        waitingLabel.textContent = 'Waiting for Turnstile...';
+        waitingLabel.hidden = false;
+        sendLabel.hidden = true;
+        submitButton.disabled = true;
+        underlineAnimation?.cancel();
+        sendLabel.classList.remove('turnstile-ready');
+        turnstileStatus.hidden = true;
+    };
+</script>
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>

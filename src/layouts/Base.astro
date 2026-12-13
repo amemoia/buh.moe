@@ -3,7 +3,14 @@ const {
 	title = "buh.moe",
 	description = "my little corner of the internet",
 	image = "/resources/minibuh.png",
+	imageWidth,
+	imageHeight,
+	imageAlt,
 	url,
+	canonical,
+	openGraphType = "website",
+	twitterCard = "summary",
+	focus,
 } = Astro.props;
 
 const siteBase = Astro.site ?? '';
@@ -34,29 +41,42 @@ import '../styles/global.css'
 		<meta name="theme-color" content="#BE1931" />
 
 		<!-- Open Graph / Facebook -->
-		<meta property="og:type" content="website" />
+		<meta property="og:type" content={openGraphType} />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={pageUrl} />
-		<meta property="og:image" content={absoluteImage} />
+		{image && (
+			<>
+				<meta property="og:image" content={absoluteImage} />
+				{imageWidth && <meta property="og:image:width" content={imageWidth} />}
+				{imageHeight && <meta property="og:image:height" content={imageHeight} />}
+				{imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+			</>
+		)}
 		<meta property="og:site_name" content="buh.moe" />
 
 		<!-- Twitter -->
-		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:card" content={twitterCard} />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
-		<meta name="twitter:image" content={absoluteImage} />
+		{image && (
+			<>
+				<meta name="twitter:image" content={absoluteImage} />
+				{imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
+			</>
+		)}
 
+		{canonical && <link rel="canonical" href={canonical} />}
 		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 		<link rel="alternate" type="application/rss+xml" href="/rss.xml" title="buh.moe RSS" />
 	</head>
 
-	<body class="flex flex-col">
+	<body class="flex min-h-screen pb-8 flex-col" data-focus={focus}>
 		<Header />
-		<div class="flex flex-col bg-gradient w-full">
-			<main class="flex flex-col gap-6 self-center mt-8 mx-2 lg:mx-0">
+		<div class="flex flex-1 flex-col bg-gradient w-full">
+			<main class="flex flex-col gap-6 self-center mt-8 w-full px-2 lg:px-0">
 				<slot />
 			</main>
 		</div>
@@ -64,9 +84,10 @@ import '../styles/global.css'
 </html>
 
 <script>
-	import twemoji from 'twemoji';
+	import twemoji from '@discordapp/twemoji';
 	document.addEventListener('DOMContentLoaded', () => {
 		twemoji.parse(document.body, {
+			base: '/assets/twemoji/',
 			folder: 'svg',
 			ext: '.svg'
 		});

@@ -1,3 +1,18 @@
+const LOCAL_TURNSTILE_SITE_KEY = '1x00000000000000000000AA';
+const LOCAL_TURNSTILE_SECRET = '1x0000000000000000000000000000000AA';
+const LOCAL_TURNSTILE_TOKEN = 'XXXX.DUMMY.TOKEN.XXXX';
+
+export const getTurnstileCredentials = (siteKey: string, secret: string | undefined) => {
+    if (import.meta.env.DEV) {
+        return {
+            siteKey: LOCAL_TURNSTILE_SITE_KEY,
+            secret: LOCAL_TURNSTILE_SECRET,
+        };
+    }
+
+    return { siteKey, secret };
+};
+
 export const redirect = (path: string) => {
     return new Response(null, {
         status: 303,
@@ -8,6 +23,14 @@ export const redirect = (path: string) => {
 };
 
 export const verifyTurnstile = async (secret: string, token: string): Promise<{ success: boolean; codes: string[] }> => {
+    if (import.meta.env.DEV && secret === LOCAL_TURNSTILE_SECRET) {
+        const success = token === LOCAL_TURNSTILE_TOKEN;
+        return {
+            success,
+            codes: success ? [] : ['invalid-input-response'],
+        };
+    }
+
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },

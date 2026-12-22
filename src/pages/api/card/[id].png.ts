@@ -30,22 +30,38 @@ async function getRenderer(origin: string): Promise<Renderer> {
             await init({ module_or_path: wasmModule });
             const renderer = new Renderer();
 
-            try {
-                const fontUrl = new URL('/fonts/NewYork.woff2', origin);
-                const fontResponse = await env.ASSETS.fetch(fontUrl);
-                if (fontResponse.ok) {
-                    const fontData = await fontResponse.arrayBuffer();
-                    await renderer.registerFont({
-                        name: 'New York',
-                        data: fontData,
-                        weight: 400,
-                        style: 'normal',
-                        generic: 'serif',
-                    });
-                }
-            } catch (error) {
-                console.error('Failed to load NewYork.woff2 for OG card:', error);
-            }
+            await Promise.all([
+                (async () => {
+                    try {
+                        const fontResponse = await env.ASSETS.fetch(new URL('/fonts/SF-Pro.woff2', origin));
+                        if (fontResponse.ok) {
+                            await renderer.registerFont({
+                                name: 'SF Pro',
+                                data: await fontResponse.arrayBuffer(),
+                                generic: 'sans-serif',
+                            });
+                        }
+                    } catch (error) {
+                        console.error('Failed to load SF-Pro.woff2 for OG card:', error);
+                    }
+                })(),
+                (async () => {
+                    try {
+                        const fontResponse = await env.ASSETS.fetch(new URL('/fonts/NewYork.woff2', origin));
+                        if (fontResponse.ok) {
+                            await renderer.registerFont({
+                                name: 'New York',
+                                data: await fontResponse.arrayBuffer(),
+                                weight: 400,
+                                style: 'normal',
+                                generic: 'serif',
+                            });
+                        }
+                    } catch (error) {
+                        console.error('Failed to load NewYork.woff2 for OG card:', error);
+                    }
+                })(),
+            ]);
 
             return renderer;
         })().catch((error) => {
@@ -184,6 +200,7 @@ function buildCardHtml(entry: PublicAskCard): { html: string; assetPaths: Set<st
             background-color: #000000;
             background-image: radial-gradient(ellipse 80% 65% at 50% 0%, rgba(190, 25, 49, 0.34), transparent);
             color: #ffffff;
+            font-family: 'SF Pro', sans-serif;
             padding: 42px 56px;
             border-top: 5px solid #BE1931;
             box-sizing: border-box;
@@ -238,8 +255,9 @@ function buildCardHtml(entry: PublicAskCard): { html: string; assetPaths: Set<st
                     min-width: 0;
                 ">
                     <div style="
-                        font-family: 'New York', serif;
+                        font-family: 'SF Pro', sans-serif;
                         font-size: ${fontSize}px;
+                        font-weight: 500;
                         line-height: 1.24;
                         color: #ffffff;
                         overflow-wrap: break-word;

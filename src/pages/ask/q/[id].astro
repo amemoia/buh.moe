@@ -35,7 +35,7 @@ const pageTitle = entry ? `Ask from ${senderName}` : 'buh.moe / ask';
 const askText = entry ? ubbToText(entry.message) : '';
 const replyText = entry?.reply ? ubbToText(entry.reply) : '';
 const plainText = entry
-    ? (replyText ? `${askText}\nReply:\n${replyText}` : askText)
+    ? (replyText ? `${askText}\n\nReply:\n${replyText}` : askText)
     : '';
 const description = plainText.length > 200
     ? `${plainText.slice(0, 199)}…`

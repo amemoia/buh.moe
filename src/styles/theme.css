@@ -292,6 +292,22 @@
 	background: color-mix(in srgb, var(--color-accent-red) 20%, transparent);
 }
 
+@media (max-width: 640px) {
+	.formatting-toolbar {
+		position: relative;
+	}
+
+	.smiley-menu {
+		position: static;
+	}
+
+	.smiley-options {
+		left: 0;
+		width: min(19rem, calc(100vw - 2rem));
+		grid-template-columns: repeat(auto-fill, minmax(2rem, 1fr));
+	}
+}
+
 @media (max-width: 400px) {
 	.formatting-toolbar {
 		gap: 0;

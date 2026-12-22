@@ -1,0 +1,147 @@
+---
+import Base from '../layouts/Base.astro';
+
+import i_Windows from '~icons/fa6-brands/windows';
+import i_Apple from '~icons/simple-icons/apple';
+import i_Linux from '~icons/simple-icons/linux';
+import i_Cpu from '~icons/lucide/cpu';
+import i_MonitorCog from '~icons/lucide/monitor-cog';
+import i_MemoryStick from '~icons/lucide/memory-stick';
+import i_HardDrive from '~icons/lucide/hard-drive';
+import i_Laptop from '~icons/lucide/laptop';
+import i_Mouse from '~icons/lucide/mouse';
+import i_Square from '~icons/lucide/square';
+import i_Keyboard from '~icons/lucide/keyboard';
+import i_Headphones from '~icons/lucide/headphones';
+import i_Globe from '~icons/lucide/globe';
+import i_Music from '~icons/lucide/music';
+import i_Pen from '~icons/lucide/pen';
+import i_Lock from '~icons/lucide/lock';
+import i_Code from '~icons/lucide/code';
+import i_Mic from '~icons/lucide/mic';
+import i_Gamepad from '~icons/lucide/gamepad-2';
+import i_ArrowLR from '~icons/lucide/arrow-left-right';
+
+const specs = {
+    akame: [
+        { icon: i_Windows, label: 'OS', value: 'Windows 11' },
+        { icon: i_Cpu, label: 'CPU', value: 'AMD Ryzen 7 5700X' },
+        { icon: i_MonitorCog, label: 'GPU', value: 'NVIDIA GTX 1650 Super 4GB' },
+        { icon: i_MemoryStick, label: 'RAM', value: '16 GB' },
+        { icon: i_HardDrive, label: 'Disk 1', value: 'Crucial MX500 1 TB SSD' },
+        { icon: i_HardDrive, label: 'Disk 2', value: 'Western Digital 1 TB HDD' },
+    ],
+    saeko: [
+        { icon: i_Apple, label: 'OS', value: 'macOS 26 Tahoe' },
+        { icon: i_Laptop, label: 'Model', value: 'MacBook Air (2022)' },
+        { icon: i_Cpu, label: 'CPU', value: 'Apple M2 (8-core)' },
+        { icon: i_MonitorCog, label: 'GPU', value: 'Apple M2 (10-core)' },
+        { icon: i_MemoryStick, label: 'RAM', value: '16 GB' },
+        { icon: i_HardDrive, label: 'Disk', value: '512 GB' },
+    ],
+    /*
+    yumi: [
+        { icon: i_Linux, label: 'OS', value: 'TBD' },
+        { icon: i_Cpu, label: 'CPU', value: 'Intel i5-7400' },
+        { icon: i_MemoryStick, label: 'RAM', value: '8 GB' },
+        { icon: i_HardDrive, label: 'Disk', value: 'TBD' },
+    ],
+    */
+    peripherals: [
+        { icon: i_Mouse, label: 'Mouse', value: 'Hitscan Hyperlight' },
+        { icon: i_Square, label: 'Mousepad', value: 'Dark Project Terra Nostra XL' },
+        { icon: i_Keyboard, label: 'Keyboard', value: 'Dark Project 87 Fuji V2' },
+        { icon: i_Headphones, label: 'Audio', value: 'JBL Quantum 50 / AirPods Pro 2' },
+        { icon: i_Mic, label: 'Microphone', value: 'Fifine K669B' },
+        { icon: i_Gamepad, label: 'Controller', value: 'Steam Controller (2026)' },
+        { icon: i_ArrowLR, label: 'KVM', value: 'Unitek USB 3.0 DP KVM' },
+    ],
+    software: [
+        { icon: i_Globe, label: 'Browser', value: 'Helium' },
+        { icon: i_Lock, label: 'Auth', value: 'Proton Pass' },
+        { icon: i_Music, label: 'Music', value: 'Sonora / Apple Music' },
+        { icon: i_Pen, label: 'Notes', value: 'Obsidian' },
+        { icon: i_Code, label: 'Editor', value: 'VS Code' },
+    ],
+};
+
+const groups = Object.entries(specs);
+---
+
+<Base
+    title="buh / gear"
+    description="my hardware that i use pretty much every day, plus some apps too"
+>
+    <div class="flex flex-col gap-2">
+        <h1 class="accent">gear</h1>
+        <p>It's not the best, but it's mine!</p>
+        <p class="intro-note">I may or may not be naming my devices after Yakuza characters...</p>
+    </div>
+
+    <div class="flex flex-col gap-8">
+        {groups.map(([name, entries]) => (
+            <section class="flex flex-col gap-2">
+                <h2 class="accent group-title">{name}</h2>
+                <dl class="spec-list flex flex-col">
+                    {entries.map((entry) => {
+                        const IconComponent = entry.icon;
+                        return (
+                            <div class="spec-row">
+                                <IconComponent aria-hidden="true" class="spec-icon" />
+                                <dt class="spec-label">{entry.label}</dt>
+                                <dd class="spec-value">{entry.value}</dd>
+                            </div>
+                        );
+                    })}
+                </dl>
+            </section>
+        ))}
+    </div>
+</Base>
+
+<style>
+    .intro-note {
+        font-style: italic;
+        opacity: 0.75;
+    }
+
+    .group-title {
+        margin: 0;
+    }
+
+    .spec-list {
+        margin: 0;
+    }
+
+    .spec-row {
+        display: grid;
+        grid-template-columns: 1rem minmax(5.75rem, auto) minmax(0, 1fr);
+        align-items: baseline;
+        gap: 0.625rem;
+        padding-block: 0.5rem;
+        border-bottom: 1px solid color-mix(in srgb, #fff 10%, transparent);
+    }
+
+    .spec-row:last-child {
+        border-bottom: 0;
+    }
+
+    .spec-icon {
+        width: 1rem;
+        height: 1rem;
+        align-self: center;
+        color: var(--color-accent-red);
+        opacity: 0.85;
+    }
+
+    .spec-label {
+        font-weight: 500;
+        color: #fff;
+    }
+
+    .spec-value {
+        margin: 0;
+        opacity: 0.8;
+        overflow-wrap: break-word;
+    }
+</style>

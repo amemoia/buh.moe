@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import CalendarDays from '~icons/lucide/calendar-days';
+import '../styles/entries.css';
+
+interface ProjectItem {
+    title: string;
+    date: string;
+    url?: string;
+    tags: string[];
+    desc: string;
+}
+
+const projects: ProjectItem[] = [
+    {
+        title: 'AstralSeek',
+        date: 'waiting...',
+        tags: ['C#', 'Dalamud', 'FFXIV'],
+        desc: "A custom command bar plugin for FFXIV, inspired by macOS's Spotlight. I'll try to make it available for others to use when I think it's good enough.",
+    },
+    {
+        title: 'buh.moe',
+        date: 'December 2026',
+        url: 'https://github.com/amemoia/buh.moe',
+        tags: ['Design', 'Astro', 'Artwork'],
+        desc: "Another design refresh has hit the buh.moe towers. I gave the guestbook/ask page a makeover and merged them, I think it turned out great!",
+    },
+    {
+        title: 'picoCal',
+        date: 'July 2026',
+        tags: ['Swift', 'macOS'],
+        desc: "A very simple Menu Bar calendar along the lines of Dottt, which was kind of dead back when I first started making it and wasn't receiving updates.",
+    },
+    {
+        title: 'deadlock-widget',
+        date: 'July 2026',
+        tags: ['Deadlock', 'Discord', 'Python', 'OCR'],
+        desc: 'An overengineered OCR tool to update my Deadlock-themed Discord profile widget by automatically finding and reading a new screenshot of the stats page.',
+    },
+    {
+        title: 'geggos.net',
+        date: 'March 2026',
+        url: 'https://geggos.net',
+        tags: ['Design', 'Astro', 'Pages CMS'],
+        desc: 'My friend was paying too much for a website, so I made a shiny new one from scratch and helped cut down on costs. Also hooked up Pages CMS for a blog post editor.',
+    },
+    {
+        title: 'amemoia.nekoweb.org',
+        date: 'January 2024',
+        url: 'https://amemoia.nekoweb.org',
+        tags: ['HTML', 'CSS', 'JavaScript'],
+        desc: "Fun fact: this page is what got me into the Deadlock playtest early",
+    },
+];
+---
+
+<Base
+    title="buh / projects"
+    description="stuff i worked on that i feel good enough about to brag a little"
+>
+    <div class="flex flex-col gap-2">
+        <h1 class="accent">projects</h1>
+        <p>This is a <strong>non-exhaustive</strong> list of my own projects that I worked on!</p>
+        <p class="intro-note">
+            A bunch of my abandoned projects are too small to list here. You can see some of them on my <a href="https://github.com/amemoia" class="external-link github-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </p>
+    </div>
+
+    <div class="flex flex-col gap-8">
+        {projects.map((project) => (
+            <article class="entry-card flex flex-col gap-2">
+                <header class="flex flex-col gap-1">
+                    <div class="flex flex-row flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                        <h2 class="entry-title">
+                            {project.url ? (
+                                <a
+                                    href={project.url}
+                                    class="external-link project-link"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    {project.title}
+                                </a>
+                            ) : (
+                                <span>{project.title}</span>
+                            )}
+                        </h2>
+                        <span class="entry-meta inline-flex items-center gap-1.5">
+                            <CalendarDays aria-hidden="true" class="entry-meta-icon" />
+                            {project.date}
+                        </span>
+                    </div>
+                    <ul class="entry-tags entry-meta flex flex-row flex-wrap gap-2" aria-label="Technologies">
+                        {project.tags.map((tag) => (
+                            <li class="entry-tag">{tag}</li>
+                        ))}
+                    </ul>
+                </header>
+                <p class="entry-desc">{project.desc}</p>
+            </article>
+        ))}
+    </div>
+</Base>
+
+<style>
+    .intro-note {
+        margin-top: 0.25rem;
+        font-style: italic;
+        opacity: 0.75;
+    }
+
+    .github-link {
+        color: var(--color-accent-red);
+        font-weight: 500;
+    }
+
+    .project-link {
+        display: inline-block;
+        margin-right: 1.15em;
+        color: inherit;
+    }
+</style>

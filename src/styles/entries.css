@@ -1,0 +1,52 @@
+.entry-card {
+    position: relative;
+    padding-left: 1rem;
+    border-left: 2px solid color-mix(in srgb, var(--color-accent-red) 50%, transparent);
+    transition: border-color 150ms ease;
+}
+
+.entry-card:hover,
+.entry-card:focus-within {
+    border-left-color: var(--color-accent-red);
+}
+
+.entry-title {
+    margin: 0;
+    line-height: 1.25;
+    color: var(--color-accent-red);
+    overflow-wrap: break-word;
+}
+
+.entry-meta {
+    font-size: 0.875rem;
+    font-weight: 500;
+    opacity: 0.75;
+}
+
+.entry-meta-icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+}
+
+.entry-tags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.entry-tag {
+    color: var(--color-accent-red);
+}
+
+.entry-tag + .entry-tag::before {
+    content: "·";
+    margin-right: 0.5rem;
+    color: #fff;
+    opacity: 0.5;
+}
+
+.entry-desc {
+    margin: 0;
+    opacity: 0.9;
+}

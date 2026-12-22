@@ -62,7 +62,7 @@ if (authenticated) {
 const statusMessages: Record<string, string> = {
     welcome: 'Signed in.',
     invalid: 'That password did not match.',
-    locked: 'Too many failed attempts. Try again after the hour changes.',
+    locked: 'Too many failed attempts - Try again later.',
     unconfigured: 'Set the ADMIN_PASS Worker secret before using the admin panel.',
     published: 'Message published.',
     hidden: 'Message hidden.',
@@ -140,7 +140,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
                     <button type="submit" class="accent-button accent-underline accent-underline-interactive w-fit">Search</button>
                 </form>
 
-                <p class="text-[14px] opacity-75 font-medium">Showing {entries.length} message{entries.length === 1 ? '' : 's'} (up to 300).</p>
+                <p class="text-[14px] opacity-75 font-medium">Showing {entries.length} message{entries.length === 1 ? '' : 's'} (up to 300)</p>
                 {entries.length === 0 && <p class="text-[14px] opacity-75 font-medium">The inbox is empty.</p>}
                 <div class="flex flex-col gap-6">
                     {entries.map((entry) => (
@@ -166,18 +166,20 @@ Astro.response.headers.set('Cache-Control', 'no-store');
                                 <input type="hidden" name="filter" value={filter} />
                                 <input type="hidden" name="q" value={search} />
                                 <input type="hidden" name="return" value="inbox" />
-                                <div class="accent-underline">
-                                    <textarea
-                                        id={`reply-${entry.id}`}
-                                        name="reply"
-                                        rows="1"
-                                        maxlength="2000"
-                                        placeholder="Reply"
-                                        aria-label="Reply"
-                                        data-entry-reply
-                                        data-formatting-field
-                                        class="field-sizing-content min-h-16 w-full resize-none overflow-hidden border-0 bg-transparent px-0 py-2 text-white placeholder:opacity-60 focus-visible:outline-none"
-                                    >{entry.reply ?? ''}</textarea>
+                                <div class="flex flex-col">
+                                    <label for={`reply-${entry.id}`} class="opacity-75 font-ny font-bold">reply</label>
+                                    <div class="accent-underline">
+                                        <textarea
+                                            id={`reply-${entry.id}`}
+                                            name="reply"
+                                            rows="1"
+                                            maxlength="2000"
+                                            placeholder="write something..."
+                                            data-entry-reply
+                                            data-formatting-field
+                                            class="block field-sizing-content min-h-9 w-full resize-none overflow-hidden border-0 bg-transparent px-0 pt-1 pb-2 text-white placeholder:opacity-60 focus-visible:outline-none"
+                                        >{entry.reply ?? ''}</textarea>
+                                    </div>
                                 </div>
                                 <UBBToolbar label="Reply formatting" />
                                 <p data-formatting-status class="text-[14px] opacity-75 font-medium" role="status" hidden></p>

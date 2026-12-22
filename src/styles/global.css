@@ -32,7 +32,7 @@ h1, h2, h3, h4, h5, h6 {
 	position: absolute;
 	left: 0;
 	bottom: -0.125rem;
-	width: calc(100% + 1rem);
+	width: calc(100% + 1.15em);
 	height: 1px;
 	background: var(--color-accent-red);
 	transform: scaleX(0);
@@ -44,10 +44,11 @@ h1, h2, h3, h4, h5, h6 {
 	content: "\2197";
 	position: absolute;
 	top: 50%;
-	right: -1rem;
-	font-size: 0.75em;
+	right: -1.15em;
+	font-family: var(--font-sans);
+	font-size: 0.7em;
+	font-weight: 600;
 	line-height: 1;
-	opacity: 0.75;
 	transform: translateY(-50%);
 }
 
@@ -55,11 +56,6 @@ h1, h2, h3, h4, h5, h6 {
 .external-link:focus-visible::before {
 	transform: scaleX(1);
 	transform-origin: left;
-}
-
-.external-link:hover::after,
-.external-link:focus-visible::after {
-	opacity: 0.75;
 }
 
 .external-link:focus-visible {

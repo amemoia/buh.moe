@@ -12,6 +12,7 @@ import MailIcon from '~icons/lucide/mail';
 
 type InboxEntry = {
     id: number;
+    kind: 'ask' | 'guestbook' | 'message';
     name: string;
     message: string;
     created_at: number;
@@ -23,12 +24,17 @@ const pageUrl = new URL(Astro.request.url);
 const status = pageUrl.searchParams.get('status') ?? '';
 const turnstile = getTurnstileCredentials(env.PUBLIC_TURNSTILE_SITE_KEY, env.TURNSTILE_SITE_SECRET);
 const { results: entries } = await env.DB.prepare(`
-    SELECT id, name, message, created_at, reply, country_code
+    SELECT id, kind, name, message, created_at, reply, country_code
     FROM Inbox
     WHERE status = 'published'
     ORDER BY COALESCE(published_at, created_at) DESC, id DESC
     LIMIT 50
 `).all<InboxEntry>();
+
+const newEntries = entries.filter((entry) => entry.kind !== 'guestbook');
+const oldEntries = entries.filter((entry) => entry.kind === 'guestbook');
+const orderedEntries = [...newEntries, ...oldEntries];
+const firstOldIndex = oldEntries.length > 0 ? newEntries.length : -1;
 
 const statuses: Record<string, string> = {
     sent: 'Thanks! Your message is waiting for review.',
@@ -43,7 +49,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 <Base title="buh / ask" description="send any questions here, or just leave a note">
     <div class="flex flex-col gap-2">
         <h1 class="accent flex flex-row items-center gap-2">
-            Ask
+            ask
             <img src={d_quill.src} class="relative -top-1" aria-hidden="true" alt="" width={42} height={42} />
         </h1>
         <p>
@@ -61,7 +67,11 @@ Astro.response.headers.set('Cache-Control', 'no-store');
                     placeholder="Name (optional)"
                     aria-label="Name (optional)"
                     maxlength="50"
-                    autocomplete="nickname"
+                    autocomplete="off"
+                    data-protonpass-ignore="true"
+                    data-1p-ignore
+                    data-lpignore="true"
+                    data-bwignore="true"
                     class="w-full border-0 bg-transparent px-0 py-2 text-white placeholder:opacity-60 focus-visible:outline-none"
                 />
             </div>
@@ -118,7 +128,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
                 <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
             </div>
 
-            <div class="mt-2 flex flex-row items-center justify-between gap-2">
+            <div class="mt-2 flex flex-row flex-wrap items-center justify-between gap-x-2 gap-y-3">
                 <UBBToolbar />
                 <button
                     type="submit"
@@ -150,37 +160,65 @@ Astro.response.headers.set('Cache-Control', 'no-store');
     </div>
 
     <div class="flex flex-col gap-6">
-        {entries.length === 0 && <p class="text-[14px] opacity-75 font-medium">Nothing here yet. You could be the first!</p>}
-        {entries.map((entry) => (
-            <div class="accent-underline flex flex-col gap-3 pb-2">
-                <div class="flex flex-row flex-wrap gap-2 items-center">
-                    <strong class="accent font-ny">{entry.name || 'Anonymous'}</strong>
-                    {countryFlag(entry.country_code) && (
-                        <span role="img" aria-label={`Country ${entry.country_code}`}>{countryFlag(entry.country_code)}</span>
-                    )}
-                    <time
-                        class="flex flex-row items-center gap-1 text-[14px] opacity-75 font-medium"
-                        datetime={new Date(entry.created_at * 1000).toISOString()}
-                    >
-                        <CalendarDays aria-hidden="true" class="size-4" />
-                        {new Date(entry.created_at * 1000).toLocaleDateString('en-GB', {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric',
-                        })}
-                    </time>
-                </div>
-                <p class="whitespace-pre-wrap break-words" set:html={renderUbb(entry.message)}></p>
-                {entry.reply && (
-                    <div class="flex flex-col gap-1">
-                        <strong class="opacity-75 font-ny">my reply</strong>
-                        <p class="whitespace-pre-wrap break-words" set:html={renderUbb(entry.reply)}></p>
+        {orderedEntries.length === 0 && <p class="text-[14px] opacity-75 font-medium">Nothing here yet. You could be the first!</p>}
+        {orderedEntries.map((entry, index) => (
+            <>
+                {index === firstOldIndex && (
+                    <div class="legacy-divider" role="separator">
+                        <span>old messages below</span>
                     </div>
                 )}
-            </div>
+                <div class:list={['flex flex-col gap-3 pb-2', { 'accent-underline': index !== firstOldIndex - 1 }]}>
+                    <div class="flex flex-row flex-wrap gap-2 items-center">
+                        <strong class="accent font-ny">{entry.name || 'Anonymous'}</strong>
+                        {countryFlag(entry.country_code) && (
+                            <span role="img" aria-label={`Country ${entry.country_code}`}>{countryFlag(entry.country_code)}</span>
+                        )}
+                        <time
+                            class="flex flex-row items-center gap-1 text-[14px] opacity-75 font-medium"
+                            datetime={new Date(entry.created_at * 1000).toISOString()}
+                        >
+                            <CalendarDays aria-hidden="true" class="size-4" />
+                            {new Date(entry.created_at * 1000).toLocaleDateString('en-GB', {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                            })}
+                        </time>
+                    </div>
+                    <p class="whitespace-pre-wrap break-words" set:html={renderUbb(entry.message)}></p>
+                    {entry.reply && (
+                        <div class="flex flex-col gap-1">
+                            <strong class="opacity-75 font-ny">my reply</strong>
+                            <p class="whitespace-pre-wrap break-words" set:html={renderUbb(entry.reply)}></p>
+                        </div>
+                    )}
+                </div>
+            </>
         ))}
     </div>
 </Base>
+
+<style>
+    .legacy-divider {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--color-accent-red);
+        font-family: var(--font-serif);
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-align: center;
+    }
+
+    .legacy-divider::before,
+    .legacy-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: color-mix(in srgb, var(--color-accent-red) 50%, transparent);
+    }
+</style>
 
 <script>
     import '../scripts/ubb-toolbar';

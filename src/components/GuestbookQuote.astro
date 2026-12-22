@@ -19,13 +19,13 @@ try {
 ---
 
 {entry && (
-    <div class="guestbook__widget flex flex-row gap-4">
-        <div class="guestbook__quote flex flex-row gap-2">
-            <span class="guestbook__quote-text self-center" set:html={renderUbb(entry.message)}></span>
+    <div class="guestbook__widget flex flex-row flex-wrap gap-x-4 gap-y-1 w-full max-w-full min-w-0">
+        <div class="guestbook__quote flex flex-row gap-2 min-w-0 max-w-full">
+            <span class="guestbook__quote-text self-center min-w-0 max-w-full" set:html={renderUbb(entry.message)}></span>
         </div>
-        <div class="guestbook__author self-end flex flex-row gap-1">
-            <span class="opacity-50" aria-hidden="true">-</span>
-            <span class="guestbook__author-text">{entry.name}</span>
+        <div class="guestbook__author self-end flex flex-row gap-1 min-w-0 max-w-full">
+            <span class="opacity-50 shrink-0" aria-hidden="true">-</span>
+            <span class="guestbook__author-text min-w-0">{entry.name}</span>
         </div>
     </div>
 )}
@@ -38,14 +38,25 @@ try {
     .guestbook__quote {
         font-size: larger;
     }
+    .guestbook__quote-text,
+    .guestbook__author-text {
+        overflow-wrap: anywhere;
+    }
+    .guestbook__quote-text :global(.ubb-code),
+    .guestbook__quote-text :global(.ubb-quote) {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
     .guestbook__quote::before {
         content: "“";
         font-size: 2rem;
         opacity: 0.5;
+        flex-shrink: 0;
     }
     .guestbook__quote::after {
         content: "”";
         font-size: 2rem;
         opacity: 0.5;
+        flex-shrink: 0;
     }
 </style>

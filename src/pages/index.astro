@@ -37,7 +37,7 @@ import b_alyxia from '../assets/88x31/alyxia.png'
 const buttons = {
     sapphic: { img: b_sapphic.src, alt: "sapphic.moe", url: "https://sapphic.moe" },
     ada: { img: b_ada.src, alt: "ada.cat", url: "https://ada.cat" },
-    jumpyuvu: { img: "https://hoshimiuwu.github.io/HideawayHotlink.gif", alt: "jumpyuvu", url: "https://hoshimiuwu.github.io" },
+    //jumpyuvu: { img: "https://hoshimiuwu.github.io/HideawayHotlink.gif", alt: "jumpyuvu", url: "https://hoshimiuwu.github.io" },
     k0vac: { img: "https://k0vac.sh/badges/k0vac.gif", alt: "k0vac", url: "https://k0vac.sh" },
     themooskyfish: { img: "https://themooskyfish.nekoweb.org/res/moosky.gif", alt: "TheMooskyFish", url: "https://themooskyfish.nekoweb.org" },
     remblanc: { img: "https://remblanc.nekoweb.org/images/button.png", alt: "remblanc", url: "https://remblanc.nekoweb.org" },
@@ -52,9 +52,9 @@ const buttons = {
 }
 ---
 
-<Base title="TESTING amemoia">
+<Base title="amemoia">
 
-    <div class="flex flex-row gap-6 items-center">
+    <div class="flex flex-col sm:flex-row gap-4 sm:gap-6 items-start sm:items-center">
         <div>
             <DiscordAvatar />
         </div>
@@ -177,6 +177,9 @@ const buttons = {
         grid-template-columns: 1.25rem 3.75rem 1fr;
         align-items: center;
         gap: 0.5rem;
+    }
+    .social-link.external-link::after {
+        opacity: 0.75;
     }
     .copy-hint {
         font-size: x-small;

@@ -21,6 +21,7 @@
     "@iconify-json/lucide": "^1.2.165",
     "@iconify-json/simple-icons": "^1.2.106",
     "@tailwindcss/vite": "^4.3.5",
+    "@takumi-rs/wasm": "^2.23.2",
     "astro": "^7.5.1",
     "drizzle-orm": "^0.45.4",
     "tailwindcss": "^4.3.5",

@@ -1,0 +1,318 @@
+---
+import XIcon from '~icons/lucide/x';
+import ChevronLeft from '~icons/lucide/chevron-left';
+import ChevronRight from '~icons/lucide/chevron-right';
+
+export interface LightboxImage {
+    src: string;
+    alt: string;
+    date: string;
+    description: string;
+}
+
+interface Props {
+    images: LightboxImage[];
+}
+
+const { images } = Astro.props;
+---
+
+<dialog
+    id="lightbox-dialog"
+    class="lightbox"
+    closedby="any"
+    aria-label="Image viewer"
+    data-lightbox-dialog
+>
+    <form method="dialog" class="lightbox-close-form">
+        <button
+            type="submit"
+            class="lightbox-btn"
+            aria-label="Close image viewer"
+            autofocus
+        >
+            <XIcon aria-hidden="true" />
+        </button>
+    </form>
+
+    <div class="lightbox-stage" data-lightbox-stage>
+        <button
+            type="button"
+            class="lightbox-btn lightbox-nav lightbox-prev"
+            aria-label="Previous image"
+            data-lightbox-prev
+        >
+            <ChevronLeft aria-hidden="true" />
+        </button>
+
+        <figure class="lightbox-figure flex flex-col items-center gap-2" data-lightbox-figure>
+            <img class="lightbox-image" data-lightbox-image src="" alt="" />
+            <figcaption class="lightbox-info flex flex-col items-center gap-1" aria-live="polite">
+                <time class="lightbox-date" data-lightbox-date hidden></time>
+                <p class="lightbox-caption" data-lightbox-caption hidden></p>
+                <span class="lightbox-counter" data-lightbox-counter></span>
+            </figcaption>
+        </figure>
+
+        <button
+            type="button"
+            class="lightbox-btn lightbox-nav lightbox-next"
+            aria-label="Next image"
+            data-lightbox-next
+        >
+            <ChevronRight aria-hidden="true" />
+        </button>
+    </div>
+</dialog>
+
+<script type="application/json" data-lightbox-data set:html={JSON.stringify(images).replace(/</g, '\\u003c')}></script>
+
+<script>
+    interface LightboxImage {
+        src: string;
+        alt: string;
+        date: string;
+        description: string;
+    }
+
+    const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
+    const dataEl = document.querySelector<HTMLScriptElement>('[data-lightbox-data]');
+
+    if (dialog && dataEl) {
+        const images: LightboxImage[] = JSON.parse(dataEl.textContent || '[]');
+        const stageEl = dialog.querySelector<HTMLElement>('[data-lightbox-stage]');
+        const figureEl = dialog.querySelector<HTMLElement>('[data-lightbox-figure]');
+        const imgEl = dialog.querySelector<HTMLImageElement>('[data-lightbox-image]');
+        const dateEl = dialog.querySelector<HTMLElement>('[data-lightbox-date]');
+        const captionEl = dialog.querySelector<HTMLElement>('[data-lightbox-caption]');
+        const counterEl = dialog.querySelector<HTMLElement>('[data-lightbox-counter]');
+        const prevBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
+        const nextBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-next]');
+
+        let currentIndex = 0;
+
+        const renderSlide = () => {
+            const item = images[currentIndex];
+            if (!item || !imgEl || !dateEl || !captionEl || !counterEl) return;
+
+            imgEl.src = item.src;
+            imgEl.alt = item.alt;
+
+            dateEl.textContent = item.date;
+            dateEl.hidden = !item.date;
+
+            captionEl.textContent = item.description;
+            captionEl.hidden = !item.description;
+
+            counterEl.textContent = `${currentIndex + 1} / ${images.length}`;
+        };
+
+        const openAt = (index: number) => {
+            if (images.length === 0) return;
+            currentIndex = ((index % images.length) + images.length) % images.length;
+            renderSlide();
+            if (!dialog.open) {
+                dialog.showModal();
+            }
+        };
+
+        const step = (delta: number) => {
+            if (images.length === 0) return;
+            currentIndex = (currentIndex + delta + images.length) % images.length;
+            renderSlide();
+        };
+
+        for (const trigger of document.querySelectorAll<HTMLButtonElement>('[data-lightbox-index]')) {
+            trigger.addEventListener('click', () => {
+                const idx = Number(trigger.dataset.lightboxIndex);
+                if (!Number.isNaN(idx)) openAt(idx);
+            });
+        }
+
+        prevBtn?.addEventListener('click', () => step(-1));
+        nextBtn?.addEventListener('click', () => step(1));
+
+        dialog.addEventListener('click', (event) => {
+            if (event.target === dialog || event.target === stageEl || event.target === figureEl) {
+                dialog.close();
+            }
+        });
+
+        dialog.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                step(1);
+            } else if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                step(-1);
+            }
+        });
+
+        // Fallback light-dismiss for browsers without native <dialog closedby> support
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+            const isOutside = (event: PointerEvent) => {
+                const rect = dialog.getBoundingClientRect();
+                return (
+                    event.clientX < rect.left ||
+                    event.clientX > rect.right ||
+                    event.clientY < rect.top ||
+                    event.clientY > rect.bottom
+                );
+            };
+            let pressedOutside = false;
+            dialog.addEventListener('pointerdown', (event) => {
+                pressedOutside = isOutside(event);
+            });
+            dialog.addEventListener('pointerup', (event) => {
+                if (pressedOutside && isOutside(event)) {
+                    dialog.close();
+                }
+            });
+        }
+    }
+</script>
+
+<style>
+    .lightbox {
+        width: min(94vw, 76rem);
+        max-width: none;
+        max-height: 94dvh;
+        margin: auto;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #fff;
+        overflow: auto;
+    }
+
+    .lightbox[open] {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .lightbox:modal {
+        overscroll-behavior: contain;
+    }
+
+    .lightbox::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+        background: rgba(0, 0, 0, 0.9);
+    }
+
+    .lightbox-close-form {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        z-index: 1;
+    }
+
+    .lightbox-stage {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 1.25rem;
+        width: 100%;
+    }
+
+    .lightbox-figure {
+        margin: 0;
+        min-width: 0;
+    }
+
+    .lightbox-image {
+        max-width: 100%;
+        max-height: 82dvh;
+        border-radius: 0.25rem;
+        object-fit: contain;
+    }
+
+    .lightbox-info {
+        text-align: center;
+    }
+
+    .lightbox-date {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--color-accent-red);
+    }
+
+    .lightbox-caption {
+        margin: 0;
+        font-size: 0.9375rem;
+        opacity: 0.85;
+    }
+
+    .lightbox-counter {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        opacity: 0.6;
+    }
+
+    .lightbox-btn {
+        display: grid;
+        width: 2.5rem;
+        height: 2.5rem;
+        place-items: center;
+        padding: 0;
+        border: 2px solid var(--color-border);
+        border-radius: 0.5rem;
+        background: rgba(0, 0, 0, 0.7);
+        color: #fff;
+        cursor: pointer;
+        transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+
+    .lightbox-btn svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .lightbox-btn:hover,
+    .lightbox-btn:focus-visible {
+        border-color: var(--color-accent-red);
+        color: var(--color-accent-red);
+        background: rgba(20, 8, 10, 0.85);
+    }
+
+    .lightbox-btn:focus-visible {
+        outline: 2px solid var(--color-accent-red);
+        outline-offset: 2px;
+    }
+
+    @media (max-width: 640px) {
+        .lightbox {
+            width: 96vw;
+            padding-block: 3.75rem 4.5rem;
+        }
+
+        .lightbox-stage {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .lightbox-image {
+            max-height: 62dvh;
+        }
+
+        .lightbox-btn {
+            width: 2.75rem;
+            height: 2.75rem;
+        }
+
+        .lightbox-nav {
+            position: fixed;
+            bottom: 1rem;
+            z-index: 1;
+        }
+
+        .lightbox-prev {
+            left: 1rem;
+        }
+
+        .lightbox-next {
+            right: 1rem;
+        }
+    }
+</style>

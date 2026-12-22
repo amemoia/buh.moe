@@ -25,7 +25,7 @@ if (image) {
 }
 
 import Header from '../components/Header.astro'
-import Footer from '../components/Footer.astro'
+//import Footer from '../components/Footer.astro'
 import '../styles/global.css'
 ---
 
@@ -76,7 +76,7 @@ import '../styles/global.css'
 	<body class="flex min-h-screen pb-8 flex-col" data-focus={focus}>
 		<Header />
 		<div class="flex flex-1 flex-col bg-gradient w-full">
-			<main class="flex flex-col gap-6 self-center mt-8 w-full px-2 lg:px-0">
+			<main class="flex flex-col gap-6 self-center mt-8 w-full px-4 sm:px-6 lg:px-0">
 				<slot />
 			</main>
 		</div>

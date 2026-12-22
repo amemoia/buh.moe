@@ -31,13 +31,22 @@ document.querySelectorAll<HTMLButtonElement>('[data-save-complete="true"]').forE
     }, 2_000);
 });
 
+const supportsFieldSizing = typeof CSS !== 'undefined' && CSS.supports('field-sizing', 'content');
+
 document.querySelectorAll<HTMLElement>('[data-entry]').forEach((entry) => {
     const reply = entry.querySelector<HTMLTextAreaElement>('[data-entry-reply]');
     const tweetButton = entry.querySelector<HTMLButtonElement>('[data-tweet-reply]');
     const tweetStatus = entry.querySelector<HTMLElement>('[data-tweet-status]');
     if (!reply || !tweetButton) return;
 
+    const autoResizeReply = () => {
+        if (supportsFieldSizing) return;
+        reply.style.height = 'auto';
+        reply.style.height = `${reply.scrollHeight}px`;
+    };
+
     const updateTweetButton = () => {
+        autoResizeReply();
         const text = ubbToText(reply.value).trim();
         const tooLong = tweetWeightedLength(text) + SHARE_URL_WEIGHT > TWEET_MAX_LENGTH;
         tweetButton.disabled = entry.dataset.status !== 'published' || !text || tooLong;

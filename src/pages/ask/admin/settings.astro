@@ -152,10 +152,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
                     )}
 
                     {ipBlockingAvailable && (
-                        <>
-                            <p class="text-[14px] opacity-75 font-medium">
-                                Only keyed IP hashes are stored. Block or unblock senders using their inbox entry.
-                            </p>
+                        <div>
                             <div class="flex flex-col gap-3">
                                 <h3 class="font-ny">Currently blocked</h3>
                                 {blockedSenders.length === 0 && (
@@ -164,7 +161,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
                                 {blockedSenders.map((sender) => (
                                     <div class="flex flex-row flex-wrap items-center gap-2">
                                         <span>
-                                            {sender.name || 'Anonymous'} — message #{sender.source_entry_id ?? 'unavailable'}
+                                            {sender.name || 'Anonymous'} - message #{sender.source_entry_id ?? 'unavailable'}
                                         </span>
                                         <time class="text-[14px] opacity-75 font-medium" datetime={new Date(sender.created_at * 1000).toISOString()}>
                                             {new Date(sender.created_at * 1000).toLocaleDateString('en-GB')}
@@ -183,7 +180,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
                             <div class="flex flex-col gap-3">
                                 <h3 class="font-ny">Recent senders</h3>
                                 {knownSenders.length === 0 && (
-                                    <p class="text-[14px] opacity-75 font-medium">No unblocked senders with saved IP hashes.</p>
+                                    <p class="text-[14px] opacity-75 font-medium">No recent known senders.</p>
                                 )}
                                 {knownSenders.map((sender) => (
                                     <div class="flex flex-col gap-1">
@@ -206,7 +203,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
                                     </div>
                                 ))}
                             </div>
-                        </>
+                        </div>
                     )}
                 </section>
             </>

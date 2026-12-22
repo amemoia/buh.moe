@@ -24,7 +24,7 @@
 
 /* Theme variables */
 :root {
-	--font-sans: "SF Pro", sans-serif;
+	--font-sans: "SF Pro", -apple-system, BlinkMacSystemFont, sans-serif;
 	--font-compact: "SF Compact", sans-serif;
 	--font-serif: "New York", serif;
 	--font-oracle: "Valve Oracle", sans-serif;

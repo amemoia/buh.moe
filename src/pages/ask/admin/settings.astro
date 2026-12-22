@@ -1,0 +1,212 @@
+---
+export const prerender = false;
+
+import { env } from 'cloudflare:workers';
+import Base from '../../../layouts/Base.astro';
+import { isAdminSessionValid } from '../../../lib/admin-session';
+import { countryFlag, getIpBlockSecret } from '../../../lib/inbox-utils';
+import CalendarDays from '~icons/lucide/calendar-days';
+
+type WordFilter = { id: number; term: string };
+type KnownSender = {
+    id: number;
+    name: string;
+    message: string;
+    created_at: number;
+    country_code: string | null;
+};
+type BlockedSender = {
+    source_entry_id: number | null;
+    created_at: number;
+    name: string | null;
+    message: string | null;
+};
+
+const configured = Boolean(env.ADMIN_PASS);
+const authenticated = configured && await isAdminSessionValid(Astro.request, env.ADMIN_PASS);
+const ipBlockingAvailable = Boolean(getIpBlockSecret(env.IP_BLOCK_SECRET, import.meta.env.DEV));
+const status = new URL(Astro.request.url).searchParams.get('status') ?? '';
+let wordFilters: WordFilter[] = [];
+let knownSenders: KnownSender[] = [];
+let blockedSenders: BlockedSender[] = [];
+
+if (authenticated) {
+    const [filters, senders, blocks] = await Promise.all([
+        env.DB.prepare('SELECT id, term FROM WordFilters ORDER BY term COLLATE NOCASE LIMIT 100')
+            .all<WordFilter>(),
+        env.DB.prepare(`
+            SELECT Inbox.id, Inbox.name, Inbox.message, Inbox.created_at, Inbox.country_code
+            FROM Inbox
+            WHERE Inbox.ip_hash IS NOT NULL
+                AND Inbox.status != 'deleted'
+                AND Inbox.id = (
+                    SELECT MAX(recent.id)
+                    FROM Inbox AS recent
+                    WHERE recent.ip_hash = Inbox.ip_hash
+                        AND recent.status != 'deleted'
+                )
+                AND NOT EXISTS (
+                    SELECT 1 FROM BlockedIPs
+                    WHERE BlockedIPs.ip_hash = Inbox.ip_hash
+                )
+            ORDER BY Inbox.created_at DESC, Inbox.id DESC
+            LIMIT 100
+        `).all<KnownSender>(),
+        env.DB.prepare(`
+            SELECT BlockedIPs.source_entry_id, BlockedIPs.created_at,
+                Inbox.name, Inbox.message
+            FROM BlockedIPs
+            LEFT JOIN Inbox ON Inbox.id = BlockedIPs.source_entry_id
+            ORDER BY BlockedIPs.created_at DESC
+            LIMIT 100
+        `).all<BlockedSender>(),
+    ]);
+    wordFilters = filters.results;
+    knownSenders = senders.results;
+    blockedSenders = blocks.results;
+}
+
+const statusMessages: Record<string, string> = {
+    'ip-blocked': 'Sender IP blocked.',
+    'ip-unblocked': 'Sender IP unblocked.',
+    'word-added': 'Word filter added.',
+    'word-removed': 'Word filter removed.',
+    'word-invalid': 'Enter a filter of up to 80 characters without line breaks.',
+    'word-limit': 'The word filter can contain up to 100 terms.',
+};
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
+<Base title="buh / inbox settings" description="Manage inbox moderation settings">
+    <div class="flex flex-col gap-6">
+        <div class="flex flex-row flex-wrap items-center justify-between gap-2">
+            <h1 class="accent">Inbox settings</h1>
+            {authenticated && (
+                <div class="flex flex-row items-center gap-4">
+                    <a href="/ask/admin" class="accent-button accent-underline accent-underline-interactive">Back to inbox</a>
+                    <form action="/api/admin/logout" method="post">
+                        <button type="submit" class="accent-button accent-underline accent-underline-interactive">Log out</button>
+                    </form>
+                </div>
+            )}
+        </div>
+
+        {statusMessages[status] && <p class="accent" role="status">{statusMessages[status]}</p>}
+
+        {!configured && (
+            <p class="accent">
+                Set the ADMIN_PASS Worker secret, then sign in through the <a href="/ask/admin" class="underline">inbox</a>.
+            </p>
+        )}
+        {configured && !authenticated && (
+            <p>Please <a href="/ask/admin" class="accent underline">sign in to the inbox</a> to manage settings.</p>
+        )}
+
+        {authenticated && (
+            <>
+                <section class="flex flex-col gap-3" aria-labelledby="word-filter-heading">
+                    <h2 id="word-filter-heading" class="accent">Word filter</h2>
+                    <p class="text-[14px] opacity-75 font-medium">
+                        Matching messages stay private in the inbox and are marked for review.
+                    </p>
+                    <form action="/api/admin/words" method="post" class="flex flex-row flex-wrap items-end gap-2">
+                        <input type="hidden" name="action" value="add" />
+                        <div class="accent-underline">
+                            <input
+                                name="term"
+                                type="text"
+                                maxlength="80"
+                                aria-label="Word or phrase to filter"
+                                placeholder="Word or phrase"
+                                required
+                                class="w-full border-0 bg-transparent px-0 py-2 text-white placeholder:opacity-60 focus-visible:outline-none"
+                            />
+                        </div>
+                        <button type="submit" class="accent-button accent-underline accent-underline-interactive w-fit">Add filter</button>
+                    </form>
+                    {wordFilters.length > 0 ? (
+                        <ul class="flex flex-col gap-2">
+                            {wordFilters.map((word) => (
+                                <li class="flex flex-row flex-wrap items-center gap-2">
+                                    <span>{word.term}</span>
+                                    <form action="/api/admin/words" method="post">
+                                        <input type="hidden" name="action" value="remove" />
+                                        <input type="hidden" name="id" value={word.id} />
+                                        <button type="submit" class="accent-button accent-underline accent-underline-interactive w-fit">Remove</button>
+                                    </form>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p class="text-[14px] opacity-75 font-medium">No filtered words yet.</p>
+                    )}
+                </section>
+
+                <section class="flex flex-col gap-3" aria-labelledby="ip-blocks-heading">
+                    <h2 id="ip-blocks-heading" class="accent">Banned IPs</h2>
+                    {!ipBlockingAvailable && (
+                        <p class="text-[14px] opacity-75 font-medium">
+                            IP blocking is disabled until the IP_BLOCK_SECRET Worker secret is configured.
+                        </p>
+                    )}
+
+                    {ipBlockingAvailable && (
+                        <div>
+                            <div class="flex flex-col gap-3">
+                                <h3 class="font-ny">Currently blocked</h3>
+                                {blockedSenders.length === 0 && (
+                                    <p class="text-[14px] opacity-75 font-medium">No IPs are blocked.</p>
+                                )}
+                                {blockedSenders.map((sender) => (
+                                    <div class="flex flex-row flex-wrap items-center gap-2">
+                                        <span>
+                                            {sender.name || 'Anonymous'} - message #{sender.source_entry_id ?? 'unavailable'}
+                                        </span>
+                                        <time class="text-[14px] opacity-75 font-medium" datetime={new Date(sender.created_at * 1000).toISOString()}>
+                                            {new Date(sender.created_at * 1000).toLocaleDateString('en-GB')}
+                                        </time>
+                                        {sender.source_entry_id !== null && (
+                                            <form action="/api/admin/blocks" method="post">
+                                                <input type="hidden" name="id" value={sender.source_entry_id} />
+                                                <input type="hidden" name="action" value="unblock" />
+                                                <button type="submit" class="accent-button accent-underline accent-underline-interactive w-fit">Unblock</button>
+                                            </form>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div class="flex flex-col gap-3">
+                                <h3 class="font-ny">Recent senders</h3>
+                                {knownSenders.length === 0 && (
+                                    <p class="text-[14px] opacity-75 font-medium">No recent known senders.</p>
+                                )}
+                                {knownSenders.map((sender) => (
+                                    <div class="flex flex-col gap-1">
+                                        <div class="flex flex-row flex-wrap items-center gap-2">
+                                            <strong class="accent font-ny">{sender.name || 'Anonymous'}</strong>
+                                            {countryFlag(sender.country_code) && (
+                                                <span role="img" aria-label={`Country ${sender.country_code}`}>{countryFlag(sender.country_code)}</span>
+                                            )}
+                                            <time class="flex flex-row items-center gap-1 text-[14px] opacity-75 font-medium" datetime={new Date(sender.created_at * 1000).toISOString()}>
+                                                <CalendarDays aria-hidden="true" class="size-4" />
+                                                {new Date(sender.created_at * 1000).toLocaleDateString('en-GB')}
+                                            </time>
+                                            <form action="/api/admin/blocks" method="post">
+                                                <input type="hidden" name="id" value={sender.id} />
+                                                <input type="hidden" name="action" value="block" />
+                                                <button type="submit" class="accent-button accent-underline accent-underline-interactive w-fit">Block IP</button>
+                                            </form>
+                                        </div>
+                                        <p class="text-[14px] opacity-75 font-medium break-words">{sender.message}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </section>
+            </>
+        )}
+    </div>
+</Base>

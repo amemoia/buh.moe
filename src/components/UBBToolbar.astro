@@ -1,0 +1,58 @@
+---
+import { customSmileys } from '../lib/inbox-utils';
+import BoldIcon from '~icons/lucide/bold';
+import CodeIcon from '~icons/lucide/code';
+import ItalicIcon from '~icons/lucide/italic';
+import LinkIcon from '~icons/lucide/link';
+import QuoteIcon from '~icons/lucide/quote';
+import SmileIcon from '~icons/lucide/smile';
+import StrikethroughIcon from '~icons/lucide/strikethrough';
+import UnderlineIcon from '~icons/lucide/underline';
+
+interface Props {
+    label?: string;
+}
+
+const { label = 'Message formatting' } = Astro.props;
+---
+
+<div class="formatting-toolbar" role="toolbar" aria-label={label} data-formatting-toolbar>
+    <button type="button" class="formatting-button" data-ubb="b" aria-label="Bold" title="Bold">
+        <BoldIcon aria-hidden="true" />
+    </button>
+    <button type="button" class="formatting-button" data-ubb="i" aria-label="Italic" title="Italic">
+        <ItalicIcon aria-hidden="true" />
+    </button>
+    <button type="button" class="formatting-button" data-ubb="u" aria-label="Underline" title="Underline">
+        <UnderlineIcon aria-hidden="true" />
+    </button>
+    <button type="button" class="formatting-button" data-ubb="s" aria-label="Strikethrough" title="Strikethrough">
+        <StrikethroughIcon aria-hidden="true" />
+    </button>
+    <button type="button" class="formatting-button" data-ubb="quote" aria-label="Quote" title="Quote">
+        <QuoteIcon aria-hidden="true" />
+    </button>
+    <button type="button" class="formatting-button" data-ubb="code" aria-label="Code" title="Code">
+        <CodeIcon aria-hidden="true" />
+    </button>
+    <button type="button" class="formatting-button" data-ubb="url" aria-label="Insert link" title="Insert link">
+        <LinkIcon aria-hidden="true" />
+    </button>
+    <details class="smiley-menu">
+        <summary class="formatting-button" aria-label="Open smileys" title="Open smileys">
+            <SmileIcon aria-hidden="true" />
+        </summary>
+        <div class="smiley-options" aria-label="Smileys">
+            {customSmileys.map(({ name, src }) => (
+                <button
+                    type="button"
+                    data-smiley={name}
+                    aria-label={`Insert :${name}: smiley`}
+                    title={`:${name}:`}
+                >
+                    <img src={src} alt="" width="24" height="24" loading="lazy" decoding="async" />
+                </button>
+            ))}
+        </div>
+    </details>
+</div>

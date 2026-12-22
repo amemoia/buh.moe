@@ -1,35 +1,112 @@
 ---
-import Base from "../../layouts/Base.astro";
-import BlogPost from "../../components/BlogPost.astro";
-import Block from "../../components/Block.astro";
-import { getCollection } from "astro:content";
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import d_quill from '../../assets/blocks/quill.png';
+import CalendarDays from '~icons/lucide/calendar-days';
+import RssIcon from '~icons/lucide/rss';
+import '../../styles/entries.css';
 
-const posts = (await getCollection("blog")).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+const posts = (await getCollection('blog')).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 ---
 
 <Base
-	title="buh / blog"
-	description="come get your freshly pressed buh brain juice"
+    title="buh / blog"
+    description="come get your freshly pressed buh brain juice"
 >
-	<Block class="font-light text-2xl noborder">
-		<h1 class="font-bold text-2xl md:text-3xl text-fancy pulp">buh blog</h1>
-		<p>come get your freshly pressed buh brain juice</p>
-	</Block>
+    <div class="flex flex-col gap-2">
+        <div class="flex flex-row items-center justify-between gap-4">
+            <h1 class="accent flex flex-row items-center gap-2">
+                blog
+                <img src={d_quill.src} class="page-deco" aria-hidden="true" alt="" width={40} height={40} />
+            </h1>
+            <a href="/rss.xml" class="rss-link accent-underline accent-underline-interactive">
+                <RssIcon aria-hidden="true" />
+                <span>RSS</span>
+            </a>
+        </div>
+        <p>come get your freshly pressed buh brain juice</p>
+    </div>
 
-	{
-		posts.map((post) => (
-			<BlogPost
-				title={post.data.title}
-				date={post.data.pubDate.toLocaleDateString("en-US", {
-					year: "numeric",
-					month: "long",
-				})}
-				url={`/blog/${post.id}/`}
-				tags={post.data.tags.map((tag) => `#${tag}`)}
-				desc={post.data.description}
-			/>
-		))
-	}
+    <div class="flex flex-col gap-8">
+        {posts.length === 0 && (
+            <p class="entry-meta">Nothing written here yet.</p>
+        )}
+        {posts.map((post) => (
+            <article class="entry-card flex flex-col gap-2">
+                <header class="flex flex-col gap-1">
+                    <div class="flex flex-row flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                        <h2 class="entry-title">
+                            <a href={`/blog/${post.id}/`} class="post-link">
+                                {post.data.title}
+                            </a>
+                        </h2>
+                        <time
+                            class="entry-meta inline-flex items-center gap-1.5"
+                            datetime={post.data.pubDate.toISOString()}
+                        >
+                            <CalendarDays aria-hidden="true" class="entry-meta-icon" />
+                            {post.data.pubDate.toLocaleDateString('en-GB', {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                            })}
+                        </time>
+                    </div>
+                    {post.data.tags.length > 0 && (
+                        <ul class="entry-tags entry-meta flex flex-row flex-wrap gap-2" aria-label="Tags">
+                            {post.data.tags.map((tag) => (
+                                <li class="entry-tag">#{tag}</li>
+                            ))}
+                        </ul>
+                    )}
+                </header>
+                <p class="entry-desc">{post.data.description}</p>
+            </article>
+        ))}
+    </div>
 </Base>
+
+<style>
+    .page-deco {
+        position: relative;
+        top: -0.15rem;
+    }
+
+    .rss-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding-bottom: 0.125rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #fff;
+        transition: color 150ms ease;
+    }
+
+    .rss-link:hover,
+    .rss-link:focus-visible {
+        color: var(--color-accent-red);
+    }
+
+    .rss-link:focus-visible {
+        outline: 2px solid var(--color-accent-red);
+        outline-offset: 3px;
+    }
+
+    .post-link {
+        color: inherit;
+    }
+
+    .post-link::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+
+    .post-link:focus-visible {
+        outline: 2px solid var(--color-accent-red);
+        outline-offset: 4px;
+    }
+</style>

@@ -1,0 +1,99 @@
+---
+export const prerender = false;
+
+import { env } from 'cloudflare:workers';
+import Base from '../../../layouts/Base.astro';
+import { countryFlag, renderUbb, ubbToText } from '../../../lib/inbox-utils';
+
+type PublicMessage = {
+    id: number;
+    name: string;
+    message: string;
+    reply: string | null;
+    country_code: string | null;
+};
+
+const requestedId = Astro.params.id ?? '';
+const parsedId = /^[1-9]\d*$/.test(requestedId) ? Number(requestedId) : 0;
+const entry = Number.isSafeInteger(parsedId)
+    ? await env.DB.prepare(`
+        SELECT Inbox.id, Inbox.name, Inbox.message, Inbox.reply, Inbox.country_code
+        FROM Inbox
+        WHERE Inbox.id = ? AND Inbox.status = 'published'
+    `).bind(parsedId).first<PublicMessage>()
+    : null;
+
+if (!entry) {
+    Astro.response.status = 404;
+    Astro.response.headers.set('Cache-Control', 'no-store');
+} else {
+    Astro.response.headers.set('Cache-Control', 'public, max-age=60');
+}
+
+const senderName = entry ? (entry.name || 'Anonymous') : '';
+const pageTitle = entry ? `Ask from ${senderName}` : 'buh.moe / ask';
+const askText = entry ? ubbToText(entry.message) : '';
+const replyText = entry?.reply ? ubbToText(entry.reply) : '';
+const plainText = entry
+    ? (replyText ? `${askText}\n\nReply:\n${replyText}` : askText)
+    : '';
+const description = plainText.length > 200
+    ? `${plainText.slice(0, 199)}…`
+    : plainText;
+const hashVersion = (input: string) => {
+    let hash = 0x811c9dc5;
+    for (let i = 0; i < input.length; i++) {
+        hash ^= input.charCodeAt(i);
+        hash = Math.imul(hash, 0x01000193);
+    }
+    return (hash >>> 0).toString(36);
+};
+
+const canonical = new URL(`/ask/q/${parsedId}`, Astro.site ?? Astro.url.origin).href;
+const cardVersion = entry
+    ? hashVersion(`${entry.name}\0${entry.message}\0${entry.reply ?? ''}\0${entry.country_code ?? ''}`)
+    : '';
+const cardImage = entry ? `/api/card/${entry.id}.png?v=${cardVersion}` : undefined;
+const cardImageAlt = entry
+    ? `Ask from ${senderName}: ${description || 'A public message from buh.moe.'}`
+    : undefined;
+---
+
+<Base
+    title={pageTitle}
+    description={description}
+    image={cardImage}
+    imageWidth={entry ? '1200' : undefined}
+    imageHeight={entry ? '630' : undefined}
+    imageAlt={cardImageAlt}
+    twitterCard={entry ? 'summary_large_image' : 'summary'}
+    url={canonical}
+    canonical={canonical}
+    openGraphType="article"
+    focus={entry ? String(entry.id) : undefined}
+>
+    {entry ? (
+        <article class="flex flex-col gap-2">
+            <p class="accent">message</p>
+            <h1 set:html={renderUbb(entry.message)}></h1>
+            <p class="flex flex-row flex-wrap items-center gap-2">
+                {entry.name || 'Anonymous'}
+                {countryFlag(entry.country_code) && (
+                    <span role="img" aria-label={`Country ${entry.country_code}`}>{countryFlag(entry.country_code)}</span>
+                )}
+            </p>
+            {entry.reply && (
+                <section class="flex flex-col gap-2" aria-label="Reply">
+                    <h2 class="relative"><span class="accent">my reply</span></h2>
+                    <p set:html={renderUbb(entry.reply)}></p>
+                </section>
+            )}
+            <a class="accent" href="/ask">Back to messages</a>
+        </article>
+    ) : (
+        <section class="flex flex-col gap-2">
+            <h1>That message could not be found.</h1>
+            <a class="accent" href="/ask">Back to messages</a>
+        </section>
+    )}
+</Base>

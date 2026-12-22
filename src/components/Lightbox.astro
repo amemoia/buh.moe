@@ -1,178 +1,318 @@
 ---
+import XIcon from '~icons/lucide/x';
+import ChevronLeft from '~icons/lucide/chevron-left';
+import ChevronRight from '~icons/lucide/chevron-right';
+
+export interface LightboxImage {
+    src: string;
+    alt: string;
+    date: string;
+    description: string;
+}
+
+interface Props {
+    images: LightboxImage[];
+}
+
 const { images } = Astro.props;
 ---
 
-<div id="lightbox-container" class="hidden">
-    <button
-        id="lightbox-close"
-        class="lightbox-btn"
-        onclick="this.parentElement.classList.add('hidden')"
-        aria-label="Close"
-    >
-        <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            ><line x1="18" y1="6" x2="6" y2="18"></line><line
-                x1="6"
-                y1="6"
-                x2="18"
-                y2="18"></line></svg
+<dialog
+    id="lightbox-dialog"
+    class="lightbox"
+    closedby="any"
+    aria-label="Image viewer"
+    data-lightbox-dialog
+>
+    <form method="dialog" class="lightbox-close-form">
+        <button
+            type="submit"
+            class="lightbox-btn"
+            aria-label="Close image viewer"
+            autofocus
         >
-    </button>
-    <button id="lightbox-prev" class="lightbox-btn lightbox-nav">
-        <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg
+            <XIcon aria-hidden="true" />
+        </button>
+    </form>
+
+    <div class="lightbox-stage" data-lightbox-stage>
+        <button
+            type="button"
+            class="lightbox-btn lightbox-nav lightbox-prev"
+            aria-label="Previous image"
+            data-lightbox-prev
         >
-    </button>
-    <div class="lightbox-main">
-        <img id="lightbox-image" src="" alt="" />
-        <div class="lightbox-info"></div>
+            <ChevronLeft aria-hidden="true" />
+        </button>
+
+        <figure class="lightbox-figure flex flex-col items-center gap-2" data-lightbox-figure>
+            <img class="lightbox-image" data-lightbox-image src="" alt="" />
+            <figcaption class="lightbox-info flex flex-col items-center gap-1" aria-live="polite">
+                <time class="lightbox-date" data-lightbox-date hidden></time>
+                <p class="lightbox-caption" data-lightbox-caption hidden></p>
+                <span class="lightbox-counter" data-lightbox-counter></span>
+            </figcaption>
+        </figure>
+
+        <button
+            type="button"
+            class="lightbox-btn lightbox-nav lightbox-next"
+            aria-label="Next image"
+            data-lightbox-next
+        >
+            <ChevronRight aria-hidden="true" />
+        </button>
     </div>
-    <button id="lightbox-next" class="lightbox-btn lightbox-nav">
-        <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg
-        >
-    </button>
-</div>
+</dialog>
+
+<script type="application/json" data-lightbox-data set:html={JSON.stringify(images).replace(/</g, '\\u003c')}></script>
+
+<script>
+    interface LightboxImage {
+        src: string;
+        alt: string;
+        date: string;
+        description: string;
+    }
+
+    const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
+    const dataEl = document.querySelector<HTMLScriptElement>('[data-lightbox-data]');
+
+    if (dialog && dataEl) {
+        const images: LightboxImage[] = JSON.parse(dataEl.textContent || '[]');
+        const stageEl = dialog.querySelector<HTMLElement>('[data-lightbox-stage]');
+        const figureEl = dialog.querySelector<HTMLElement>('[data-lightbox-figure]');
+        const imgEl = dialog.querySelector<HTMLImageElement>('[data-lightbox-image]');
+        const dateEl = dialog.querySelector<HTMLElement>('[data-lightbox-date]');
+        const captionEl = dialog.querySelector<HTMLElement>('[data-lightbox-caption]');
+        const counterEl = dialog.querySelector<HTMLElement>('[data-lightbox-counter]');
+        const prevBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
+        const nextBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-next]');
+
+        let currentIndex = 0;
+
+        const renderSlide = () => {
+            const item = images[currentIndex];
+            if (!item || !imgEl || !dateEl || !captionEl || !counterEl) return;
+
+            imgEl.src = item.src;
+            imgEl.alt = item.alt;
+
+            dateEl.textContent = item.date;
+            dateEl.hidden = !item.date;
+
+            captionEl.textContent = item.description;
+            captionEl.hidden = !item.description;
+
+            counterEl.textContent = `${currentIndex + 1} / ${images.length}`;
+        };
+
+        const openAt = (index: number) => {
+            if (images.length === 0) return;
+            currentIndex = ((index % images.length) + images.length) % images.length;
+            renderSlide();
+            if (!dialog.open) {
+                dialog.showModal();
+            }
+        };
+
+        const step = (delta: number) => {
+            if (images.length === 0) return;
+            currentIndex = (currentIndex + delta + images.length) % images.length;
+            renderSlide();
+        };
+
+        for (const trigger of document.querySelectorAll<HTMLButtonElement>('[data-lightbox-index]')) {
+            trigger.addEventListener('click', () => {
+                const idx = Number(trigger.dataset.lightboxIndex);
+                if (!Number.isNaN(idx)) openAt(idx);
+            });
+        }
+
+        prevBtn?.addEventListener('click', () => step(-1));
+        nextBtn?.addEventListener('click', () => step(1));
+
+        dialog.addEventListener('click', (event) => {
+            if (event.target === dialog || event.target === stageEl || event.target === figureEl) {
+                dialog.close();
+            }
+        });
+
+        dialog.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                step(1);
+            } else if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                step(-1);
+            }
+        });
+
+        // Fallback light-dismiss for browsers without native <dialog closedby> support
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+            const isOutside = (event: PointerEvent) => {
+                const rect = dialog.getBoundingClientRect();
+                return (
+                    event.clientX < rect.left ||
+                    event.clientX > rect.right ||
+                    event.clientY < rect.top ||
+                    event.clientY > rect.bottom
+                );
+            };
+            let pressedOutside = false;
+            dialog.addEventListener('pointerdown', (event) => {
+                pressedOutside = isOutside(event);
+            });
+            dialog.addEventListener('pointerup', (event) => {
+                if (pressedOutside && isOutside(event)) {
+                    dialog.close();
+                }
+            });
+        }
+    }
+</script>
 
 <style>
-    #lightbox-container {
-        position: fixed;
-        inset: 0;
-        background: #000e;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 1000;
-        padding: 20px;
-        gap: 20px;
-    }
-    #lightbox-container.hidden {
-        display: none;
-    }
-    .lightbox-btn {
-        background: var(--color-bg);
-        border: 2px solid var(--color-border);
+    .lightbox {
+        width: min(94vw, 76rem);
+        max-width: none;
+        max-height: 94dvh;
+        margin: auto;
+        padding: 0;
+        border: 0;
+        background: transparent;
         color: #fff;
-        cursor: pointer;
-        width: 40px;
-        height: 40px;
-        border-radius: 8px;
+        overflow: auto;
+    }
+
+    .lightbox[open] {
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: all 0.2s;
     }
-    @media (hover: hover) {
-        .lightbox-btn:hover {
-            background: var(--color-surface-alt);
-            border-color: var(--color-border);
-        }
+
+    .lightbox:modal {
+        overscroll-behavior: contain;
     }
-    #lightbox-close {
-        position: absolute;
-        top: 15px;
-        right: 15px;
-        z-index: 1001;
+
+    .lightbox::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+        background: rgba(0, 0, 0, 0.9);
     }
-    .lightbox-main {
-        display: flex;
-        flex-direction: column;
+
+    .lightbox-close-form {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        z-index: 1;
+    }
+
+    .lightbox-stage {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
         align-items: center;
-        gap: 10px;
-        flex: 1;
+        gap: 1.25rem;
+        width: 100%;
     }
-    #lightbox-image {
+
+    .lightbox-figure {
+        margin: 0;
+        min-width: 0;
+    }
+
+    .lightbox-image {
         max-width: 100%;
-        max-height: 85vh;
-        border-radius: 4px;
+        max-height: 82dvh;
+        border-radius: 0.25rem;
         object-fit: contain;
     }
+
     .lightbox-info {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        color: #ccc;
-        font-size: 1rem;
-        gap: 4px;
+        text-align: center;
     }
-    @media (max-width: 600px) {
-        #lightbox-container {
-            padding: 10px;
+
+    .lightbox-date {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--color-accent-red);
+    }
+
+    .lightbox-caption {
+        margin: 0;
+        font-size: 0.9375rem;
+        opacity: 0.85;
+    }
+
+    .lightbox-counter {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        opacity: 0.6;
+    }
+
+    .lightbox-btn {
+        display: grid;
+        width: 2.5rem;
+        height: 2.5rem;
+        place-items: center;
+        padding: 0;
+        border: 2px solid var(--color-border);
+        border-radius: 0.5rem;
+        background: rgba(0, 0, 0, 0.7);
+        color: #fff;
+        cursor: pointer;
+        transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+
+    .lightbox-btn svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .lightbox-btn:hover,
+    .lightbox-btn:focus-visible {
+        border-color: var(--color-accent-red);
+        color: var(--color-accent-red);
+        background: rgba(20, 8, 10, 0.85);
+    }
+
+    .lightbox-btn:focus-visible {
+        outline: 2px solid var(--color-accent-red);
+        outline-offset: 2px;
+    }
+
+    @media (max-width: 640px) {
+        .lightbox {
+            width: 96vw;
+            padding-block: 3.75rem 4.5rem;
         }
+
+        .lightbox-stage {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .lightbox-image {
+            max-height: 62dvh;
+        }
+
+        .lightbox-btn {
+            width: 2.75rem;
+            height: 2.75rem;
+        }
+
         .lightbox-nav {
-            position: absolute;
-            bottom: 15px;
+            position: fixed;
+            bottom: 1rem;
+            z-index: 1;
         }
-        #lightbox-prev {
-            left: 15px;
+
+        .lightbox-prev {
+            left: 1rem;
         }
-        #lightbox-next {
-            right: 15px;
+
+        .lightbox-next {
+            right: 1rem;
         }
     }
 </style>
-
-<script define:vars={{ images }}>
-    let currentIndex = 0;
-    const getEl = (id) => document.getElementById(id);
-    const updateLightbox = () => {
-        const currentItem = images[currentIndex];
-        getEl("lightbox-image").src = currentItem.src;
-
-        const dateMatch = currentItem.src.match(/(\d{2})-(\d{2})-(\d{4})/);
-        let dateFormatted = "";
-        if (dateMatch) {
-            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-            const day = parseInt(dateMatch[1]);
-            const month = monthNames[parseInt(dateMatch[2]) - 1];
-            const year = dateMatch[3];
-            dateFormatted = `${day} ${month} ${year}`;
-        }
-
-        const infoContainer = document.querySelector(".lightbox-info");
-        infoContainer.innerHTML = `
-            ${dateFormatted ? `<div>${dateFormatted}</div>` : ""}
-            ${currentItem.description ? `<div>${currentItem.description}</div>` : ""}
-            <div class="lightbox-counter"><span>${currentIndex + 1}</span> / ${images.length}</div>
-        `;
-    };
-    window.openLightbox = (index) => {
-        currentIndex = index;
-        updateLightbox();
-        getEl("lightbox-container").classList.remove("hidden");
-    };
-    getEl("lightbox-next").onclick = () => {
-        currentIndex = (currentIndex + 1) % images.length;
-        updateLightbox();
-    };
-    getEl("lightbox-prev").onclick = () => {
-        currentIndex = (currentIndex - 1 + images.length) % images.length;
-        updateLightbox();
-    };
-    getEl("lightbox-container").onclick = (e) => {
-        if (e.target === getEl("lightbox-container"))
-            getEl("lightbox-container").classList.add("hidden");
-    };
-    document.addEventListener("keydown", (e) => {
-        if (getEl("lightbox-container").classList.contains("hidden")) return;
-        if (e.key === "ArrowRight") getEl("lightbox-next").onclick();
-        if (e.key === "ArrowLeft") getEl("lightbox-prev").onclick();
-        if (e.key === "Escape")
-            getEl("lightbox-container").classList.add("hidden");
-    });
-</script>

@@ -1,212 +1,256 @@
 ---
-const lodestone = "https://eu.finalfantasyxiv.com/lodestone/character/46616687/"
-const render = "https://img2.finalfantasyxiv.com/f/64b19500c983d0191dadd6a9dbf9d9fe_f2d324d722b28bbe681b2898bcdca8bffl0.jpg?1776977463"
-
-const name = "Mina Ha";
-const world = "✿ Halicarnassus";
-const datacenter = "Dynamis"
-const fc = "Mouro";
-const msq = "Ready for Evercold!"
-const levels = {
-    viper: "100",
-    pictomancer: "100",
-    bard: "100",
-    // whitemage: "60",
-    // warrior: "50",
-    carpenter: "100",
-    blacksmith: "100",
-    armorer: "100",
-    goldsmith: "100",
-    leatherworker: "100",
-    weaver: "100",
-    alchemist: "100",
-    culinarian: "100",
-    miner: "100",
-    botanist: "100",
-    fisher: "100",
-}
-
-const healers = ["whitemage", "scholar", "astrologian", "sage"];
-const tanks   = ["paladin", "warrior", "dark knight", "gunbreaker"];
-const crafters = ["carpenter", "blacksmith", "armorer", "goldsmith", "leatherworker", "weaver", "alchemist", "culinarian"];
-const gatherers = ["miner", "botanist", "fisher"];
-
-const entries = Object.entries(levels);
-const tankJobs = entries.filter(([jobname]) => tanks.includes(jobname));
-const healerJobs = entries.filter(([jobname]) => healers.includes(jobname));
-const dpsJobs = entries.filter(([jobname]) => !healers.includes(jobname) && !tanks.includes(jobname) && !crafters.includes(jobname) && !gatherers.includes(jobname));
-const crafterJobs = entries.filter(([jobname]) => crafters.includes(jobname));
-const gathererJobs = entries.filter(([jobname]) => gatherers.includes(jobname));
-
-import Base from '../layouts/Base.astro';
-import Block from "../components/Block.astro";
-import Lightbox from "../components/Lightbox.astro";
 import type { ImageMetadata } from 'astro';
+import Base from '../layouts/Base.astro';
+import Lightbox, { type LightboxImage } from '../components/Lightbox.astro';
 
-const pageDesc = name+" "+world+" ("+datacenter+")";
+const lodestone = 'https://eu.finalfantasyxiv.com/lodestone/character/46616687/';
+const render =
+    'https://img2.finalfantasyxiv.com/f/64b19500c983d0191dadd6a9dbf9d9fe_f2d324d722b28bbe681b2898bcdca8bffl0.jpg?1776977463';
+const ogImage =
+    'https://img2.finalfantasyxiv.com/f/64b19500c983d0191dadd6a9dbf9d9fe_f2d324d722b28bbe681b2898bcdca8bffc0.jpg?1777373463';
 
-const customDescriptions: Record<string, string> = {
-    "screenshot-24-09-2023.png": "a young b'occhi rhock during ARR... she does not know what awaits her...",
-    "screenshot-30-09-2023.png": "late ARR bocchi!",
-    "screenshot-07-11-2023.jpg": "stormblood bocchi in a very scary shirogane...",
-    "screenshot-09-11-2023.jpg": "stormblood bocchi on top of kugane tower!",
-    "screenshot-25-11-2023.png": "pretty much the only time i've modded my character, this was for an event held by my old FC",
-    "screenshot-28-02-2024.png": "she owns a car now",
-    "screenshot-13-03-2024.png": "Shadowbringers complete!",
-    "screenshot-21-04-2024.png": "hanging out with my favorite little chud son",
-    "gpose-25-05-2024.png": "beach photoshoot with my old FC! idk what happened to the original image so heres a screenshot of discord screenshare",
-    "screenshot-07-06-2024.png": "truth nvke",
-    "screenshot-13-06-2024.png": "hanging out with my chud son whom i love",
-    "screenshot-28-06-2024.png": "she is a little bit shady",
-    "screenshot-29-06-2024.jpg": "checking out the graphics update!",
-    "screenshot2-03-07-2024.jpg": "bocchi was still using a different hairstyle in-game at this time, but the plan was to go back to this one for Dawntrail",
-    "screenshot1-03-07-2024.jpg": "dawntrail benchmark cat! getting ready to explore",
-    "screenshot-04-07-2024.png": "very rare handsome red mage bocchi",
-    "screenshot2-28-07-2024.jpg" : "concerning.",
-    "screenshot1-28-07-2024.png" : "she does not understand a single thing thats going on",
-    "screenshot-28-07-2024.png": "there is not a single thought behind those blue orbs. late endwalker bocchi",
-    "screenshot-29-07-2024.png": "she thinks shes so tuff. edgy red mage",
-    "screenshot-05-08-2024.jpg": "a pictomancer but kinda edgy and fucked up",
-    "screenshot-23-08-2024.jpg": "B'occhi between Endwalker and Dawntrail",
-    "screenshot1-06-09-2024.png": "Goro Majima outfit for my Ninja job",
-    "screenshot2-06-09-2024.png": "Kiryu glamour for Monk",
-    "gpose1-06-08-2025.jpg": "Viper Gpose (1)",
-    "gpose2-06-08-2025.jpg": "Viper Gpose (2)",
-    "gpose3-06-08-2025.jpg": "Viper Gpose (3)",
-    "screenshot2-21-03-2026.webp": "driving with my friends before a raid !!",
-    "screenshot1-21-03-2026.webp": "waiting on one last person before raiding...",
-    "screenshot-18-04-2026.png": "Buh is watching.",
-    "gpose-10-04-2026.jpg": "Gpose: Cosplaying Snake from METAL GEAR SOLID 3 and MGSV Ground Zeroes",
-    "screenshot-13-04-2026.png": "A new adventurer plate!",
-    "screenshot-18-04-2026.jpg": "rocking a new hairstyle for post-Dawntrail (feat. Miner relic)",
+const character = {
+    name: 'Mina Ha',
+    formerName: "Formerly B'occhi Rhock",
+    world: '✿ Halicarnassus',
+    datacenter: 'Dynamis',
+    fc: 'Mouro',
+    fcRank: 'Engineer',
+    msq: 'Ready for Evercold!',
 };
 
-const images = Object.entries(import.meta.glob<{ default: ImageMetadata }>('../assets/gallery/ffxiv/*.{jpg,jpeg,png,webp}', { eager: true }))
-    .map(([path, m]) => {
-        const filename = path.split('/').pop() || '';
+const levels: Record<string, string> = {
+    viper: '100',
+    pictomancer: '100',
+    bard: '100',
+    // whitemage: '60',
+    // warrior: '50',
+    carpenter: '100',
+    blacksmith: '100',
+    armorer: '100',
+    goldsmith: '100',
+    leatherworker: '100',
+    weaver: '100',
+    alchemist: '100',
+    culinarian: '100',
+    miner: '100',
+    botanist: '100',
+    fisher: '100',
+};
+
+const roleSets = {
+    tank: new Set(['paladin', 'warrior', 'darkknight', 'gunbreaker']),
+    healer: new Set(['whitemage', 'scholar', 'astrologian', 'sage']),
+    crafter: new Set([
+        'carpenter',
+        'blacksmith',
+        'armorer',
+        'goldsmith',
+        'leatherworker',
+        'weaver',
+        'alchemist',
+        'culinarian',
+    ]),
+    gatherer: new Set(['miner', 'botanist', 'fisher']),
+};
+
+const allJobs = Object.entries(levels);
+const jobGroups = [
+    { role: 'tank', label: 'Tanks', jobs: allJobs.filter(([name]) => roleSets.tank.has(name)) },
+    { role: 'healer', label: 'Healers', jobs: allJobs.filter(([name]) => roleSets.healer.has(name)) },
+    {
+        role: 'dps',
+        label: 'DPS',
+        jobs: allJobs.filter(
+            ([name]) =>
+                !roleSets.tank.has(name) &&
+                !roleSets.healer.has(name) &&
+                !roleSets.crafter.has(name) &&
+                !roleSets.gatherer.has(name),
+        ),
+    },
+    { role: 'crafter', label: 'Crafters', jobs: allJobs.filter(([name]) => roleSets.crafter.has(name)) },
+    { role: 'gatherer', label: 'Gatherers', jobs: allJobs.filter(([name]) => roleSets.gatherer.has(name)) },
+].filter((group) => group.jobs.length > 0);
+
+const customDescriptions: Record<string, string> = {
+    'screenshot-24-09-2023.png': "a young b'occhi rhock during ARR... she does not know what awaits her...",
+    'screenshot-30-09-2023.png': 'late ARR bocchi!',
+    'screenshot-07-11-2023.jpg': 'stormblood bocchi in a very scary shirogane...',
+    'screenshot-09-11-2023.jpg': 'stormblood bocchi on top of kugane tower!',
+    'screenshot-25-11-2023.png': "pretty much the only time i've modded my character, this was for an event held by my old FC",
+    'screenshot-28-02-2024.png': 'she owns a car now',
+    'screenshot-13-03-2024.png': 'Shadowbringers complete!',
+    'screenshot-21-04-2024.png': 'hanging out with my favorite little chud son',
+    'gpose-25-05-2024.png': 'beach photoshoot with my old FC! idk what happened to the original image so heres a screenshot of discord screenshare',
+    'screenshot-07-06-2024.png': 'truth nvke',
+    'screenshot-13-06-2024.png': 'hanging out with my chud son whom i love',
+    'screenshot-28-06-2024.png': 'she is a little bit shady',
+    'screenshot-29-06-2024.jpg': 'checking out the graphics update!',
+    'screenshot2-03-07-2024.jpg': 'bocchi was still using a different hairstyle in-game at this time, but the plan was to go back to this one for Dawntrail',
+    'screenshot1-03-07-2024.jpg': 'dawntrail benchmark cat! getting ready to explore',
+    'screenshot-04-07-2024.png': 'very rare handsome red mage bocchi',
+    'screenshot2-28-07-2024.jpg': 'concerning.',
+    'screenshot1-28-07-2024.png': 'she does not understand a single thing thats going on',
+    'screenshot-28-07-2024.png': 'there is not a single thought behind those blue orbs. late endwalker bocchi',
+    'screenshot-29-07-2024.png': 'she thinks shes so tuff. edgy red mage',
+    'screenshot-05-08-2024.jpg': 'a pictomancer but kinda edgy and fucked up',
+    'screenshot-23-08-2024.jpg': "B'occhi between Endwalker and Dawntrail",
+    'screenshot1-06-09-2024.png': 'Goro Majima outfit for my Ninja job',
+    'screenshot2-06-09-2024.png': 'Kiryu glamour for Monk',
+    'gpose1-06-08-2025.jpg': 'Viper Gpose (1)',
+    'gpose2-06-08-2025.jpg': 'Viper Gpose (2)',
+    'gpose3-06-08-2025.jpg': 'Viper Gpose (3)',
+    'screenshot2-21-03-2026.webp': 'driving with my friends before a raid !!',
+    'screenshot1-21-03-2026.webp': 'waiting on one last person before raiding...',
+    'screenshot-18-04-2026.png': 'Buh is watching.',
+    'gpose-10-04-2026.jpg': 'Gpose: Cosplaying Snake from METAL GEAR SOLID 3 and MGSV Ground Zeroes',
+    'screenshot-13-04-2026.png': 'A new adventurer plate!',
+    'screenshot-18-04-2026.jpg': 'rocking a new hairstyle for post-Dawntrail (feat. Miner relic)',
+};
+
+const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const parseDateFromFilename = (filename: string) => {
+    const match = filename.match(/(\d{2})-(\d{2})-(\d{4})/);
+    if (!match) return { sortKey: '', formatted: '' };
+    const [, day, month, year] = match;
+    const monthName = monthNames[Number(month) - 1] ?? '';
+    return {
+        sortKey: `${year}-${month}-${day}`,
+        formatted: `${Number(day)} ${monthName} ${year}`,
+    };
+};
+
+const galleryModules = import.meta.glob<{ default: ImageMetadata }>(
+    '../assets/gallery/ffxiv/*.{jpg,jpeg,png,webp}',
+    { eager: true },
+);
+
+const images: LightboxImage[] = Object.entries(galleryModules)
+    .map(([path, mod]) => {
+        const filename = path.split('/').pop() ?? '';
+        const { sortKey, formatted } = parseDateFromFilename(filename);
+        const description = customDescriptions[filename] ?? '';
         return {
-            src: m.default.src,
-            description: customDescriptions[filename] || ""
+            src: mod.default.src,
+            alt: description || `FFXIV screenshot${formatted ? ` from ${formatted}` : ''}`,
+            date: formatted,
+            description,
+            sortKey,
         };
     })
-    .sort((a, b) => {
-        const getDateString = (src: string) => src.match(/(\d{2})-(\d{2})-(\d{4})/)?.slice(1).reverse().join('-');
-        return (getDateString(b.src) || '').localeCompare(getDateString(a.src) || '');
-    });
+    .sort((a, b) => b.sortKey.localeCompare(a.sortKey))
+    .map(({ sortKey: _, ...image }) => image);
+
+const pageDesc = `${character.name} ${character.world} (${character.datacenter})`;
 ---
-<Base
-    title = "buh / ffxiv"
-    description = {pageDesc}
-    image = "https://img2.finalfantasyxiv.com/f/64b19500c983d0191dadd6a9dbf9d9fe_f2d324d722b28bbe681b2898bcdca8bffc0.jpg?1777373463"
->
-    <Block class="noborder font-light gap-4 px-1! lg:px-0!">
-        <a href={lodestone} target="_blank" class="flex-col flex font-bold text-2xl md:text-3xl text-fancy text-center">
-            <span>{name}</span>
-            <span class="text-center italic text-xl font-normal opacity-80">(Formerly B'occhi Rhock)</span>
-        </a>
 
-        <div class="flex flex-row gap-8">
-
-                <a href={lodestone} target="_blank" class="ffxiv-render-wrap">
-                    <img src={render} class="ffxiv-render" alt="Mina Ha character render" loading="lazy" decoding="async" />
+<Base title="buh / ffxiv" description={pageDesc} image={ogImage}>
+    <section class="flex flex-col gap-6">
+        <div class="flex flex-col gap-1">
+            <h1 class="character-name">
+                <a href={lodestone} target="_blank" rel="noopener noreferrer" class="external-link accent">
+                    {character.name}
                 </a>
-
-            <div class="flex flex-col gap-4 grow self-center font-medium">
-
-                <div class="flex flex-col">
-                    <span class="accent-blue text-2xl">World</span>
-                    <span>{world} <span class="font-light opacity-80">({datacenter})</span></span>
-                </div>
-
-                <div class="flex flex-col">
-                    <span class="accent-purple text-2xl">Free Company</span>
-                    <span>{fc} <span class="font-light opacity-80">(Engineer)</span></span>
-                </div>
-
-                <div class="flex flex-col">
-                    <span class="accent-yellow text-2xl">MSQ Progress</span>
-                    <span>{msq}</span>
-                </div>
-
-            </div>
+            </h1>
+            <p class="former-name">({character.formerName})</p>
         </div>
 
-        <div class="flex flex-col gap-2 items-center">
-            <span class="font-extrabold">Jobs</span>
-            <div class="jobs-list flex flex-col gap-2 font-medium items-center">
-                {tankJobs.length > 0 && (
-                <div class="job job-tank">
-                    {tankJobs.map(([jobname, level]) => (
-                            <div class="classjob classjob-tank">
-                                <img src={`/classjob/${jobname}.png`} alt={jobname} class="ffxiv-jobicon" width="24" height="24" loading="lazy" decoding="async" />
-                                <span>{level}</span>
-                            </div>
-                        ))}
+        <div class="profile-grid">
+            <a
+                href={lodestone}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="render-wrap"
+                aria-label="View Mina Ha on the Lodestone"
+            >
+                <img
+                    src={render}
+                    class="render-image"
+                    alt="Mina Ha character render"
+                    decoding="async"
+                />
+            </a>
+
+            <dl class="character-meta flex flex-col gap-4 self-center">
+                <div class="flex flex-col gap-0.5">
+                    <dt class="meta-label accent-blue">World</dt>
+                    <dd class="meta-value">
+                        {character.world} <span class="meta-muted">({character.datacenter})</span>
+                    </dd>
                 </div>
-                )}
-                {healerJobs.length > 0 && (
-                <div class="job job-healer">
-                    {healerJobs.map(([jobname, level]) => (
-                            <div class="classjob classjob-healer">
-                                <img src={`/classjob/${jobname}.png`} alt={jobname} class="ffxiv-jobicon" width="24" height="24" loading="lazy" decoding="async" />
-                                <span>{level}</span>
-                            </div>
-                        ))}
+
+                <div class="flex flex-col gap-0.5">
+                    <dt class="meta-label accent-purple">Free Company</dt>
+                    <dd class="meta-value">
+                        {character.fc} <span class="meta-muted">({character.fcRank})</span>
+                    </dd>
                 </div>
-                )}
-                {dpsJobs.length > 0 && (
-                <div class="job job-dps gap-2">
-                    {dpsJobs.map(([jobname, level]) => (
-                            <div class="classjob classjob-dps">
-                                <img src={`/classjob/${jobname}.png`} alt={jobname} class="ffxiv-jobicon" width="24" height="24" loading="lazy" decoding="async" />
-                                <span>{level}</span>
-                            </div>
-                        ))}
+
+                <div class="flex flex-col gap-0.5">
+                    <dt class="meta-label accent-yellow">MSQ Progress</dt>
+                    <dd class="meta-value">{character.msq}</dd>
                 </div>
-                )}
-                {crafterJobs.length > 0 && (
-                <div class="job job-crafter gap-2">
-                    {crafterJobs.map(([jobname, level]) => (
-                            <div class="classjob classjob-crafter">
-                                <img src={`/classjob/${jobname}.png`} alt={jobname} class="ffxiv-jobicon" width="24" height="24" loading="lazy" decoding="async" />
-                                <span>{level}</span>
-                            </div>
-                        ))}
-                </div>
-                )}
-                {gathererJobs.length > 0 && (
-                <div class="job job-gatherer gap-2">
-                    {gathererJobs.map(([jobname, level]) => (
-                            <div class="classjob classjob-gatherer">
-                                <img src={`/classjob/${jobname}.png`} alt={jobname} class="ffxiv-jobicon" width="24" height="24" loading="lazy" decoding="async" />
-                                <span>{level}</span>
-                            </div>
-                        ))}
-                </div>
-                )}
-            </div>
+            </dl>
         </div>
 
-        <Block class="ffxiv-lore gap-4 text-xl md:text-2xl lg:mt-8! noborder px-1! lg:px-2!">
-            <h1 class="font-bold text-2xl md:text-3xl text-fancy text-center">A new start...</h1>
-            <p>Previously forced to work as a weapons engineer for the Garlean Empire, Mina hoped that escaping to her homeland of Gridania would mean distancing herself from wars. Suffice it to say that she does not particularly enjoy being the Warrior of Light.</p>
-            <p>After more than her fair share of fighting, this experienced adventurer seeks to lay down her weapon and contribute to various war restoration efforts across the star, though fate usually has other plans.</p>
-            <p>Additionally, she now lends her technical expertise to her Free Company, handling all manner of engineering projects for her friends.</p>
-        </Block>
-    </Block>
+        <div class="flex flex-col gap-3">
+            <h2 class="accent section-title">Jobs</h2>
+            <div class="flex flex-col gap-2">
+                {jobGroups.map((group) => (
+                    <div class="flex flex-row flex-wrap gap-2" role="group" aria-label={group.label}>
+                        {group.jobs.map(([jobname, level]) => (
+                            <div class={`job-badge job-badge--${group.role}`} title={jobname}>
+                                <img
+                                    src={`/classjob/${jobname}.png`}
+                                    alt={jobname}
+                                    class="job-icon"
+                                    width="22"
+                                    height="22"
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                                <span>{level}</span>
+                            </div>
+                        ))}
+                    </div>
+                ))}
+            </div>
+        </div>
+    </section>
 
-    <Block class="noborder font-light pt-0!">
-        <h1 class="font-bold text-2xl md:text-3xl pulp text-center">Gallery</h1>
-        
+    <section class="lore-section flex flex-col gap-3">
+        <h2 class="accent section-title">A new start...</h2>
+        <p>
+            Previously forced to work as a weapons engineer for the Garlean Empire, Mina hoped that escaping to her
+            homeland of Gridania would mean distancing herself from wars. Suffice it to say that she does not
+            particularly enjoy being the Warrior of Light.
+        </p>
+        <p>
+            After more than her fair share of fighting, this experienced adventurer seeks to lay down her weapon and
+            contribute to various war restoration efforts across the star, though fate usually has other plans.
+        </p>
+        <p>
+            Additionally, she now lends her technical expertise to her Free Company, handling all manner of engineering
+            projects for her friends.
+        </p>
+    </section>
+
+    <section class="flex flex-col gap-4">
+        <h2 class="accent section-title">Gallery</h2>
+
         <div class="gallery-grid">
             {images.map((image, index) => (
-                <button 
-                    onclick={`window.openLightbox(${index})`}
+                <button
+                    type="button"
                     class="gallery-item"
+                    data-lightbox-index={index}
+                    aria-label={image.description ? `View screenshot: ${image.description}` : `View screenshot ${index + 1}`}
                 >
                     <img
                         src={image.src}
-                        alt={image.description}
+                        alt={image.alt}
                         loading="lazy"
                         decoding="async"
                         class="gallery-image"
@@ -214,22 +258,49 @@ const images = Object.entries(import.meta.glob<{ default: ImageMetadata }>('../a
                 </button>
             ))}
         </div>
-        
+
         <Lightbox images={images} />
-    </Block>
+    </section>
 </Base>
 
 <style>
-    .ffxiv-render-wrap {
-        width: 50%;
-        height: 300px;
-        overflow: hidden;
-        border-radius: 8px;
-        border: 2px solid #7a8bd9;
-        flex-shrink: 0;
+    .character-name {
+        margin: 0;
+        line-height: 1.2;
     }
 
-    .ffxiv-render {
+    .former-name {
+        margin: 0;
+        font-style: italic;
+        font-size: 0.9375rem;
+        opacity: 0.75;
+    }
+
+    .section-title {
+        margin: 0;
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 1.5rem;
+        align-items: center;
+    }
+
+    .render-wrap {
+        display: block;
+        width: 100%;
+        height: 18rem;
+        overflow: hidden;
+        border-radius: 0.5rem;
+    }
+
+    .render-wrap:focus-visible {
+        outline: 2px solid var(--color-accent-blue);
+        outline-offset: 3px;
+    }
+
+    .render-image {
         width: 100%;
         height: 100%;
         object-fit: cover;
@@ -237,87 +308,124 @@ const images = Object.entries(import.meta.glob<{ default: ImageMetadata }>('../a
         transform: scale(2);
         transform-origin: center top;
     }
-    .job {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-    .classjob {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 0.25em;
-        background: #1c1113;
-        padding: 0.25em;
-        padding-right: 0.30em;
-        border-radius: 6px;
-        border: 1px solid #BE193180;
+
+    .character-meta {
+        margin: 0;
     }
 
-    .classjob-tank {
+    .meta-label {
+        font-family: var(--font-serif);
+        font-size: 1.125rem;
+    }
+
+    .meta-value {
+        margin: 0;
+        font-weight: 500;
+    }
+
+    .meta-muted {
+        font-weight: 400;
+        opacity: 0.75;
+    }
+
+    .job-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.2rem 0.45rem 0.2rem 0.25rem;
+        border-radius: 0.375rem;
+        border: 1px solid color-mix(in srgb, var(--color-accent-red) 50%, transparent);
+        background: #1c1113;
+        font-size: 0.9375rem;
+        font-weight: 500;
+    }
+
+    .job-badge--tank {
         background: #13202e;
         border-color: #7aa6d9;
     }
 
-    .classjob-healer {
+    .job-badge--healer {
         background: #14241b;
         border-color: #67b487;
     }
 
-    .classjob-dps {
+    .job-badge--dps {
         background: #2a1717;
         border-color: #c78181;
     }
 
-    .classjob-crafter {
+    .job-badge--crafter {
         background: #24162d;
         border-color: #a888c7;
     }
 
-    .classjob-gatherer {
+    .job-badge--gatherer {
         background: #2a2116;
         border-color: #c9a366;
     }
 
-    .ffxiv-jobicon {
-        width: 24px;
-        height: 24px;
+    .job-icon {
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+    }
+
+    .lore-section p {
+        margin: 0;
+        line-height: 1.65;
+        opacity: 0.9;
     }
 
     .gallery-grid {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 0.5rem;
-        margin-top: 1.5rem;
-        max-width: 810px;
-        margin-inline: auto;
     }
 
     .gallery-item {
         overflow: hidden;
-        border-radius: 4px;
+        border-radius: 0.375rem;
         aspect-ratio: 16 / 9;
         cursor: pointer;
-        border: none;
+        border: 0;
         padding: 0;
-        background: none;
+        background: #111;
+    }
+
+    .gallery-item:focus-visible {
+        outline: 2px solid var(--color-accent-red);
+        outline-offset: 2px;
     }
 
     .gallery-image {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        transition: transform 200ms ease;
     }
 
     .gallery-item:hover .gallery-image {
-        filter: brightness(1.1);
+        transform: scale(1.04);
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 640px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+
         .gallery-grid {
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
+    @media (prefers-reduced-motion: reduce) {
+        .gallery-image {
+            transition: none;
+        }
+
+        .gallery-item:hover .gallery-image {
+            transform: none;
+        }
+    }
 </style>

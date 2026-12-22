@@ -4,9 +4,9 @@ import SourceIcon from "~icons/lucide/git-branch";
 import CreditsIcon from "~icons/lucide/heart";
 
 ---
-<footer class="footer-container text-lg flex flex-col self-center my-8">
-    <div class="footer-content flex flex-col gap-4">
-        <div class="footer-links flex flex-row gap-8">
+<footer class="footer-container">
+    <div class="footer-content">
+        <div class="footer-links">
             <a href="/rss.xml" target="_blank" rel="noopener noreferrer">
                 <RssIcon />
                 <span>RSS</span>
@@ -20,27 +20,54 @@ import CreditsIcon from "~icons/lucide/heart";
                 <span>Credits</span>
             </a>
         </div>
-        <div class="footer-info flex flex-col text-center">
-            <span class="footer-text text-base"><span class="accent font-bold">buh.moe v5</span> made with ❤️ by amemoia</span>
-            <span class="footer-text text-base">built with <a href="https://astro.build" target="_blank" class="accent-green">Astro</a></span>
+        <div class="footer-info">
+            <span class="footer-text"><span class="accent font-bold">buh.moe v6</span> made with ❤️ by amemoia</span>
+            <span class="footer-text">built with <a href="https://astro.build" target="_blank" class="accent-green">Astro</a></span>
         </div>
     </div>
 </footer>
 
 <style>
+    .footer-container {
+        margin: 2rem 0;
+        align-self: center;
+        font-size: smaller;
+    }
+
+    .footer-content,
+    .footer-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .footer-content {
+        gap: 1rem;
+    }
+
+    .footer-links {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+    }
+
     .footer-links > a {
         display: flex;
-        flex-direction: row;
+        align-items: center;
         gap: 0.5em;
-        align-self: center;
         transition: color 0.15s ease;
     }
+
     .footer-links > a > svg {
-        position: relative;
-        top: 3px;
+        width: 1em;
+        height: 1em;
     }
+
     .footer-links > a:hover {
-        color: #e94f66;
-        transition: color 0.15s ease;
+        color: var(--color-accent-red);
+    }
+
+    .footer-info {
+        align-items: center;
+        text-align: center;
     }
 </style>

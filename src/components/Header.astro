@@ -1,118 +1,144 @@
-<header class="mt-2 lg:mt-0">
-    <div class="flex flex-col lg:flex-row w-full lg:max-w-4xl mx-auto">
-        <a class="header-icon w-full lg:w-auto justify-center lg:justify-start" href="/">
-            <span class="text-2xl select-none">💢 buh.moe</span>
+---
+const normalizePath = (path: string) => {
+    if (path.length > 1 && path.endsWith('/')) return path.slice(0, -1);
+    return path || '/';
+};
+
+const currentPath = normalizePath(Astro.url.pathname);
+
+const links = [
+    { href: '/', label: 'home' },
+    { href: '/blog', label: 'blog' },
+    { href: '/projects', label: 'projects' },
+    { href: '/gear', label: 'gear' },
+    { href: '/ask', label: 'ask' },
+    { href: '/ffxiv', label: 'ffxiv' },
+];
+---
+
+<header>
+    <div>
+
+        <a class="header-icon" href="/">
+            <span class="select-none text-xl font-sf font-bold">💢 buh.moe</span>
         </a>
-        <nav class="header-links w-full lg:w-auto justify-center lg:justify-end self-stretch lg:self-center flex-wrap py-2 px-4 lg:p-0">
-            <a href="/">home</a>
-            <a href="/about">about</a>
-            <a href="/blog">blog</a>
-            <a href="/projects">projects</a>
-            <a href="/devices">devices</a>
-            <a href="/guestbook">guestbook</a>
-            <a href="/ask">ask</a>
-            <a href="/ffxiv">ffxiv</a>
+
+        <nav class="header-links">
+            {links.map(({ href, label }) => {
+                const linkPath = normalizePath(href);
+                const isActive = linkPath === '/'
+                    ? currentPath === '/'
+                    : currentPath === linkPath || currentPath.startsWith(`${linkPath}/`);
+
+                return (
+                    <a
+                        href={href}
+                        class:list={{ active: isActive }}
+                        aria-current={isActive ? 'page' : undefined}
+                    >
+                        {label}
+                    </a>
+                );
+            })}
         </nav>
 
     </div>
 </header>
-<script>
-    const normalizePath = (path: string | undefined) => {
-        if (!path) return '/';
-        if (path.length > 1 && path.endsWith('/')) return path.slice(0, -1);
-        return path;
-    };
 
-    const currentPath = normalizePath(window.location.pathname);
-    const links = document.querySelectorAll('.header-links a[href]');
-
-    links.forEach((link) => {
-        const href = link.getAttribute('href') ?? '/';
-        const linkPath = normalizePath(new URL(href, window.location.origin).pathname);
-        if (linkPath === currentPath) {
-            link.classList.add('active');
-        }
-    });
-</script>
 <style>
-    .header-icon {
-        display: flex;
-        align-items: center;
-        flex-shrink: 0;
-    }
     header {
-        font-family: 'Valve Oracle', sans-serif;
-        font-weight: 500;
-        background-color: black;
-        border-bottom: 1px solid #BE1931;
-        font-size: 18px;
-        min-height: 64px;
-        color: white;
-
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        width: 100%;
-        overflow: hidden;
+        --header-height: 56px;
+        font-family: var(--font-sans);
+        border-bottom: 1px solid var(--color-border);
     }
+
+    header > div {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: var(--page-max-width);
+        margin: 0 auto;
+    }
+
+    .header-icon,
     .header-links {
         display: flex;
-        flex-direction: row;
-        gap: 1rem 2em;
         align-items: center;
-        overflow-x: auto;
-        overflow-y: hidden;
-        flex: 1;
-        min-height: 64px;
+    }
+
+    .header-icon {
+        justify-content: center;
+        width: 100%;
+        height: var(--header-height);
+        flex-shrink: 0;
+    }
+
+    .header-links {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        width: 100%;
+        padding: 0 1rem 0.75rem;
         white-space: nowrap;
     }
+
     .header-links a {
-        flex-shrink: 0;
         position: relative;
+        flex-shrink: 0;
+        padding-block: 0.25rem;
+        font-weight: 500;
     }
+    .header-links a.active {
+        color: var(--color-accent-red);
+    }
+
     .header-links a.active::after {
         content: '';
         position: absolute;
-        bottom: -19px;
+        bottom: 0;
         left: 0;
         right: 0;
-        height: 3px;
-        background-color: #BE1931;
-    }
-    .header-icon img {
-        height: 100%;
-        width: 64px;
-        min-width: 64px;
+        height: 2px;
+        background-color: var(--color-border);
     }
 
     @media (min-width: 1024px) {
         header {
-            height: 64px;
+            margin-top: 0;
+        }
+
+        header > div {
+            flex-direction: row;
+            align-items: center;
+            height: var(--header-height);
+        }
+
+        .header-icon {
+            justify-content: flex-start;
+            width: auto;
         }
 
         .header-links {
+            justify-content: flex-end;
+            gap: 1rem 2em;
+            width: auto;
+            flex: 1;
             height: 100%;
+            padding: 0;
+            overflow: visible;
+        }
+
+        .header-links a {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            padding-block: 0;
         }
     }
 
     @media (max-width: 1023px) {
         header {
-            align-items: stretch;
-            border-color: transparent;
-        }
-
-        .header-links a.active::after {
-            bottom: -4px;
-        }
-
-        .header-icon {
-            height: 64px;
-            width: 100%;
-        }
-
-        .header-links {
-            width: 100%;
-            flex: 0 0 auto;
+            --header-border: transparent;
         }
     }
 </style>

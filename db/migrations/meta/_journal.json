@@ -1,0 +1,48 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1777969884402,
+      "tag": "0000_fine_gwen_stacy",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797096759889,
+      "tag": "0001_unified_inbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797101203463,
+      "tag": "0002_inbox_cards",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797101203464,
+      "tag": "0003_atabook_features",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797101203465,
+      "tag": "0004_inbox_published_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797101203466,
+      "tag": "0005_drop_inbox_cards",
+      "breakpoints": true
+    }
+  ]
+}

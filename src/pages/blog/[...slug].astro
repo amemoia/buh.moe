@@ -1,77 +1,151 @@
 ---
-import { type CollectionEntry, getCollection, render } from "astro:content";
-import Base from "../../layouts/Base.astro";
-import Block from "../../components/Block.astro";
-
-import CalendarIcon from "~icons/lucide/calendar";
-import ClockIcon from "~icons/lucide/clock";
-
-import d_quill from "../../assets/blocks/quill.png";
-import "../../styles/blog.css";
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CalendarDays from '~icons/lucide/calendar-days';
+import ClockIcon from '~icons/lucide/clock';
+import ArrowLeft from '~icons/lucide/arrow-left';
+import '../../styles/blog.css';
 
 export async function getStaticPaths() {
-	const posts = await getCollection("blog");
-	return posts.map((post) => ({
-		params: { slug: post.id },
-		props: post,
-	}));
+    const posts = await getCollection('blog');
+    return posts.map((post) => ({
+        params: { slug: post.id },
+        props: post,
+    }));
 }
-type Props = CollectionEntry<"blog">;
+
+type Props = CollectionEntry<'blog'>;
 
 const post = Astro.props;
 const { Content } = await render(post);
+
+const formatDate = (date: Date) =>
+    date.toLocaleDateString('en-GB', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+    });
 ---
 
-<Base title={post.data.title} description={post.data.description}>
-	<Block deco={d_quill} class="noborder">
-		<div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-start mb-4">
-			<div class="flex flex-col gap-4 min-w-0">
-				<h1 class="text-3xl md:text-4xl font-bold text-fancy pulp">{post.data.title}</h1>
-				<p class="text-xl font-light italic opacity-80 border-l-2 border-red/30 pl-4">
-					{post.data.description}
-				</p>
-			</div>
-			<div class="mt-2 text-sm flex flex-row md:flex-col gap-2 md:items-end md:text-right">
-				<span class="flex flex-row gap-1 accent-green md:justify-end"><CalendarIcon /> {post.data.pubDate.toLocaleDateString("en-US", {
-					year: "numeric",
-					month: "long",
-					day: "numeric",
-				})}</span>
-				{post.data.updatedDate && (
-					<span class="md:hidden">•</span>
-					<span class="flex flex-row gap-1 accent-yellow md:justify-end"><ClockIcon /> {post.data.updatedDate.toLocaleDateString("en-US", {
-						year: "numeric",
-						month: "long",
-						day: "numeric",
-					})}</span>
-				)}
-				<span class="md:hidden">•</span>
-				<span>{post.data.tags.map((tag) => `#${tag}`).join(", ")}</span>
-			</div>
-		</div>
-		<div class="blog-content max-w-none text-xl font-light">
-			<Content />
-		</div>
-	</Block>
+<Base
+    title={`${post.data.title} — buh.moe`}
+    description={post.data.description}
+    openGraphType="article"
+>
+    <article class="flex flex-col gap-6">
+        <header class="post-header accent-underline flex flex-col gap-3 pb-4">
+            <h1 class="accent post-title">{post.data.title}</h1>
+            <p class="post-lead">{post.data.description}</p>
+            <div class="meta-text flex flex-row flex-wrap items-center gap-x-3 gap-y-1">
+                <time class="inline-flex items-center gap-1.5" datetime={post.data.pubDate.toISOString()}>
+                    <CalendarDays aria-hidden="true" class="meta-icon" />
+                    {formatDate(post.data.pubDate)}
+                </time>
+                {post.data.updatedDate && (
+                    <>
+                        <span aria-hidden="true">•</span>
+                        <time class="inline-flex items-center gap-1.5 accent-yellow" datetime={post.data.updatedDate.toISOString()}>
+                            <ClockIcon aria-hidden="true" class="meta-icon" />
+                            Updated {formatDate(post.data.updatedDate)}
+                        </time>
+                    </>
+                )}
+                {post.data.tags.length > 0 && (
+                    <>
+                        <span aria-hidden="true">•</span>
+                        <ul class="tag-list flex flex-row flex-wrap gap-2" aria-label="Tags">
+                            {post.data.tags.map((tag) => (
+                                <li class="tag-item">#{tag}</li>
+                            ))}
+                        </ul>
+                    </>
+                )}
+            </div>
+        </header>
 
-	<Block class="noborder">
-		<div class="flex flex-col py-4 border-t border-white/10">
-			<a href="/blog" class="accent-green hover:underline self-center">← back to blog</a>
-		</div>
-		<script is:inline src="https://giscus.app/client.js"
-			data-repo="amemoia/giscus"
-			data-repo-id="R_kgDOSZWb3A"
-			data-category="Announcements"
-			data-category-id="DIC_kwDOSZWb3M4C8tbd"
-			data-mapping="title"
-			data-strict="0"
-			data-reactions-enabled="1"
-			data-emit-metadata="0"
-			data-input-position="bottom"
-			data-theme="transparent_dark"
-			data-lang="en"
-			crossorigin="anonymous"
-			async>
-		</script>
-	</Block>
+        <div class="blog-content">
+            <Content />
+        </div>
+    </article>
+
+    <footer class="post-footer flex flex-col gap-6 pt-4">
+        <a href="/blog" class="back-link accent-underline accent-underline-interactive w-fit">
+            <ArrowLeft aria-hidden="true" class="meta-icon" />
+            <span>back to blog</span>
+        </a>
+
+        <script
+            is:inline
+            src="https://giscus.app/client.js"
+            data-repo="amemoia/giscus"
+            data-repo-id="R_kgDOSZWb3A"
+            data-category="Announcements"
+            data-category-id="DIC_kwDOSZWb3M4C8tbd"
+            data-mapping="title"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="bottom"
+            data-theme="transparent_dark"
+            data-lang="en"
+            crossorigin="anonymous"
+            async
+        ></script>
+    </footer>
 </Base>
+
+<style>
+    .post-title {
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    .post-lead {
+        margin: 0;
+        padding-left: 0.75rem;
+        border-left: 2px solid color-mix(in srgb, var(--color-accent-red) 60%, transparent);
+        font-style: italic;
+        opacity: 0.85;
+    }
+
+    .meta-text {
+        font-size: 0.875rem;
+        font-weight: 500;
+        opacity: 0.75;
+    }
+
+    .meta-icon {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+    }
+
+    .tag-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .tag-item {
+        color: var(--color-accent-red);
+    }
+
+    .post-footer {
+        border-top: 1px solid color-mix(in srgb, var(--color-accent-red) 35%, transparent);
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding-bottom: 0.125rem;
+        font-family: var(--font-serif);
+        font-weight: 500;
+        color: var(--color-accent-red);
+    }
+
+    .back-link:focus-visible {
+        outline: 2px solid var(--color-accent-red);
+        outline-offset: 3px;
+    }
+</style>

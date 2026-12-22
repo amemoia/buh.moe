@@ -4,6 +4,11 @@
 	"vars" : {
 		"PUBLIC_TURNSTILE_SITE_KEY" : "0x4AAAAAAB_Ml17slJnMc6IE",
 	},
+	"previews": {
+		"vars": {
+		"PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAB_Ml17slJnMc6IE"
+		},
+	},
 	"compatibility_date": "2025-11-09",
 	"compatibility_flags": [
 		"nodejs_compat",

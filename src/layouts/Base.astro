@@ -37,13 +37,13 @@ import '../styles/global.css'
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
-		<meta name="description" content={description} />
+		{description && <meta name="description" content={description} />}
 		<meta name="theme-color" content="#BE1931" />
 
 		<!-- Open Graph / Facebook -->
 		<meta property="og:type" content={openGraphType} />
 		<meta property="og:title" content={title} />
-		<meta property="og:description" content={description} />
+		{description && <meta property="og:description" content={description} />}
 		<meta property="og:url" content={pageUrl} />
 		{image && (
 			<>
@@ -58,7 +58,7 @@ import '../styles/global.css'
 		<!-- Twitter -->
 		<meta name="twitter:card" content={twitterCard} />
 		<meta name="twitter:title" content={title} />
-		<meta name="twitter:description" content={description} />
+		{description && <meta name="twitter:description" content={description} />}
 		{image && (
 			<>
 				<meta name="twitter:image" content={absoluteImage} />

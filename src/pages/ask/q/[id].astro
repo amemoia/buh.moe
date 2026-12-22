@@ -30,8 +30,12 @@ if (!entry) {
     Astro.response.headers.set('Cache-Control', 'public, max-age=60');
 }
 
+const senderName = entry ? (entry.name || 'Anonymous') : '';
+const pageTitle = entry ? `Ask from ${senderName}` : 'buh.moe / ask';
+const askText = entry ? ubbToText(entry.message) : '';
+const replyText = entry?.reply ? ubbToText(entry.reply) : '';
 const plainText = entry
-    ? ubbToText(`${entry.message}${entry.reply ? ` · ${entry.reply}` : ''}`)
+    ? (replyText ? `${askText}\nReply:\n${replyText}` : askText)
     : '';
 const description = plainText.length > 200
     ? `${plainText.slice(0, 199)}…`
@@ -51,13 +55,13 @@ const cardVersion = entry
     : '';
 const cardImage = entry ? `/api/card/${entry.id}.png?v=${cardVersion}` : undefined;
 const cardImageAlt = entry
-    ? `Ask from ${entry.name || 'Anonymous'}: ${description || 'A public message from buh.moe.'}`
+    ? `Ask from ${senderName}: ${description || 'A public message from buh.moe.'}`
     : undefined;
 ---
 
 <Base
-    title="buh.moe / ask"
-    description={description || 'A public message from buh.moe.'}
+    title={pageTitle}
+    description={description}
     image={cardImage}
     imageWidth={entry ? '1200' : undefined}
     imageHeight={entry ? '630' : undefined}

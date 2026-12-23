@@ -5,45 +5,46 @@ import avatarPlaceholder from '../assets/avatar.png';
 ---
 
 <div class="discord-avatar" data-discord-avatar>
-    <svg class="discord-avatar__svg-definitions" aria-hidden="true">
-        <defs>
-            <mask id="discord-avatar-status-mask" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
-                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
-                <circle fill="black" cx="0.84375" cy="0.84375" r="0.2"></circle>
-            </mask>
-            <mask id="discord-status-online" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
-                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
-            </mask>
-            <mask id="discord-status-idle" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
-                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
-                <circle fill="black" cx="0.25" cy="0.25" r="0.375"></circle>
-            </mask>
-            <mask id="discord-status-dnd" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
-                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
-                <rect fill="black" x="0.125" y="0.375" width="0.75" height="0.25" rx="0.125" ry="0.125"></rect>
-            </mask>
-            <mask id="discord-status-offline" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
-                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
-                <circle fill="black" cx="0.5" cy="0.5" r="0.25"></circle>
-            </mask>
-            <mask id="discord-status-streaming" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1">
-                <circle fill="white" cx="0.5" cy="0.5" r="0.5"></circle>
-                <polygon fill="black" points="0.35,0.25 0.78,0.5 0.35,0.75"></polygon>
-            </mask>
-        </defs>
-    </svg>
-
     <div class="discord-avatar__frame">
         <svg class="discord-avatar__svg" viewBox="0 0 96 96" role="img" aria-label="Discord avatar">
-            <foreignObject class="discord-avatar__object" x="8" y="8" width="80" height="80" mask="url(#discord-avatar-status-mask)">
-                <img
-                    class="discord-avatar__image discord-avatar__image--placeholder"
-                    data-discord-avatar-image
-                    data-placeholder-src={avatarPlaceholder.src}
-                    src={avatarPlaceholder.src}
-                    alt=""
-                />
-            </foreignObject>
+            <defs>
+                <mask id="discord-avatar-status-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="96" height="96">
+                    <circle fill="white" cx="48" cy="48" r="40"></circle>
+                    <circle fill="black" cx="75.6" cy="75.6" r="16"></circle>
+                </mask>
+                <mask id="discord-status-online" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="66" y="66" width="19.2" height="19.2">
+                    <circle fill="white" cx="75.6" cy="75.6" r="9.6"></circle>
+                </mask>
+                <mask id="discord-status-idle" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="66" y="66" width="19.2" height="19.2">
+                    <circle fill="white" cx="75.6" cy="75.6" r="9.6"></circle>
+                    <circle fill="black" cx="70.8" cy="70.8" r="7.2"></circle>
+                </mask>
+                <mask id="discord-status-dnd" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="66" y="66" width="19.2" height="19.2">
+                    <circle fill="white" cx="75.6" cy="75.6" r="9.6"></circle>
+                    <rect fill="black" x="68.4" y="73.2" width="14.4" height="4.8" rx="2.4" ry="2.4"></rect>
+                </mask>
+                <mask id="discord-status-offline" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="66" y="66" width="19.2" height="19.2">
+                    <circle fill="white" cx="75.6" cy="75.6" r="9.6"></circle>
+                    <circle fill="black" cx="75.6" cy="75.6" r="4.8"></circle>
+                </mask>
+                <mask id="discord-status-streaming" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="66" y="66" width="19.2" height="19.2">
+                    <circle fill="white" cx="75.6" cy="75.6" r="9.6"></circle>
+                    <polygon fill="black" points="72.72,70.8 80.976,75.6 72.72,80.4"></polygon>
+                </mask>
+            </defs>
+
+            <image
+                class="discord-avatar__image discord-avatar__image--placeholder"
+                data-discord-avatar-image
+                data-placeholder-src={avatarPlaceholder.src}
+                href={avatarPlaceholder.src}
+                x="8"
+                y="8"
+                width="80"
+                height="80"
+                preserveAspectRatio="xMidYMid slice"
+                mask="url(#discord-avatar-status-mask)"
+            />
             <rect
                 class="discord-avatar__status"
                 data-discord-avatar-status
@@ -66,7 +67,7 @@ import avatarPlaceholder from '../assets/avatar.png';
         const avatars = document.querySelectorAll<HTMLElement>('[data-discord-avatar]');
 
         for (const avatarFrame of avatars) {
-            const avatar = avatarFrame.querySelector<HTMLImageElement>('[data-discord-avatar-image]');
+            const avatar = avatarFrame.querySelector<SVGImageElement>('[data-discord-avatar-image]');
             const decoration = avatarFrame.querySelector<HTMLImageElement>('[data-discord-avatar-decoration]');
             const status = avatarFrame.querySelector<SVGRectElement>('[data-discord-avatar-status]');
 
@@ -77,18 +78,20 @@ import avatarPlaceholder from '../assets/avatar.png';
                 const discordUser = lanyard.discord_user;
 
                 if (avatar) {
-                    avatar.onload = () => avatar.classList.remove('discord-avatar__image--placeholder');
-                    avatar.onerror = () => {
-                        avatar.src = avatar.dataset.placeholderSrc || '';
+                    const nextSrc = discordUser.avatar
+                        ? `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.png?size=256`
+                        : `https://cdn.discordapp.com/embed/avatars/${Number(discordUser.id) % 5}.png`;
+
+                    const preload = new Image();
+                    preload.onload = () => {
+                        avatar.setAttribute('href', nextSrc);
+                        avatar.classList.remove('discord-avatar__image--placeholder');
+                    };
+                    preload.onerror = () => {
+                        avatar.setAttribute('href', avatar.dataset.placeholderSrc || '');
                         avatar.classList.add('discord-avatar__image--placeholder');
                     };
-
-                    if (discordUser.avatar) {
-                        avatar.src = `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.png?size=256`;
-                    } else {
-                        const defaultAvatarIndex = Number(discordUser.id) % 5;
-                        avatar.src = `https://cdn.discordapp.com/embed/avatars/${defaultAvatarIndex}.png`;
-                    }
+                    preload.src = nextSrc;
                 }
 
                 if (decoration) {
@@ -133,14 +136,6 @@ import avatarPlaceholder from '../assets/avatar.png';
         --status-streaming: #593695;
     }
 
-    .discord-avatar__svg-definitions {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        pointer-events: none;
-        overflow: hidden;
-    }
-
     .discord-avatar__frame {
         position: relative;
         width: calc(var(--avatar-size) * 1.2);
@@ -155,18 +150,6 @@ import avatarPlaceholder from '../assets/avatar.png';
         width: 100%;
         height: 100%;
         overflow: visible;
-    }
-
-    .discord-avatar__object {
-        overflow: visible;
-    }
-
-    .discord-avatar__image {
-        width: var(--avatar-size);
-        height: var(--avatar-size);
-        object-fit: cover;
-        border-radius: 50%;
-        display: block;
     }
 
     .discord-avatar__decoration {

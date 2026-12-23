@@ -3,7 +3,7 @@ import { bindings, defineConfig } from "cf/config";
 export default defineConfig(({ isPreview }) => ({
 	worker: {
 		name: "buh-moe",
-		compatibilityDate: "2026-08-04",
+		compatibilityDate: "2026-12-22",
 		compatibilityFlags: [
 			"nodejs_compat",
 			"disable_nodejs_process_v2",
